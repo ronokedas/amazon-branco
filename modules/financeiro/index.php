@@ -730,6 +730,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 .finance-page-footer { padding:14px 20px; }
 @media (max-width:1180px) { .finance-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-filter-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-filter-office{grid-column:span 2}.finance-filter-actions{width:100%}.finance-filter-actions .btn{width:100%;justify-content:center} }
 @media (min-width:769px) and (max-width:1400px) { .finance-scroll-hint{display:block} }
+/* hscroll-C: em 4 colunas (1366px) o valor do resumo (ex.: R$ 24.300,00, nowrap) somado ao icone passava ~19px da largura do card. Fonte menor ate 1400px. */
+@media (min-width:1181px) and (max-width:1400px) { .finance-summary-value{font-size:1.1rem} }
 @media (max-width:768px) { .finance-page{overflow:visible!important}.finance-summary-grid{grid-template-columns:1fr;margin:12px}.finance-summary-card{padding:15px}.finance-filter-form{margin:0 12px 14px}.finance-filter-fields{grid-template-columns:1fr}.finance-filter-office{grid-column:auto}.finance-filter-actions .btn{width:100%}.finance-table-scroll{overflow:visible}.finance-transactions-table,.finance-transactions-table tbody,.finance-transactions-table tr,.finance-transactions-table td{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important}.finance-transactions-table thead{display:none!important}.finance-transactions-table{background:transparent!important}.finance-transactions-table tbody{background:transparent!important}.finance-transactions-table tbody tr{margin:0 12px 12px;padding:12px 14px;overflow:hidden;border:1px solid var(--cor-borda)!important;border-radius:12px;background:var(--cor-painel);box-shadow:0 2px 10px rgba(14,52,43,.035)}.finance-transactions-table td{min-height:38px;padding:8px 0!important;display:grid!important;grid-template-columns:minmax(96px,38%) minmax(0,1fr);align-items:start;gap:12px;border:0!important;border-bottom:1px solid var(--cor-borda)!important;background:transparent!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}.finance-transactions-table td:last-child{border-bottom:0!important}.finance-transactions-table td::before{content:attr(data-label);color:var(--cor-texto-secundario);font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}.finance-transactions-table td[data-label="Acoes"],.finance-transactions-table td[data-label="Ações"]{grid-template-columns:1fr}.finance-action-buttons{display:flex;gap:8px}.finance-action-buttons .btn{min-width:42px;min-height:42px}.finance-page-footer{padding:12px}.finance-page-footer small{display:block;line-height:1.65} }
 @media (max-width:390px) { .finance-transactions-table td{grid-template-columns:1fr;gap:4px}.finance-transactions-table td::before{margin-bottom:2px} }
 
@@ -1058,7 +1060,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 .btn-modal-confirmar {
     min-height: 42px;
     padding: 0 22px;
-    background: #059669 !important;
+    background: #047857 !important;
     color: #ffffff !important;
     border: 1px solid #047857 !important;
     border-radius: 8px !important;

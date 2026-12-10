@@ -207,7 +207,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         <h4 style="margin: 0; color: var(--cor-destaque); font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
                             <i class="fas fa-award"></i> Competências e Credenciais Técnicas (ISO 9001:2015 & NORMAM)
                         </h4>
-                        <span class="badge" style="background: rgba(56, 139, 253, 0.2); color: #58a6ff; font-size: 0.75rem;">Requisito ISO 7.2</span>
+                        <span class="badge" style="background: #eaf2ff; color: #175cd3; font-size: 0.75rem;">Requisito ISO 7.2</span>
                     </div>
                     <p class="text-muted" style="font-size: 0.82rem; margin-bottom: 14px;">
                         Credenciais obrigatórias para atuação técnica em vistorias navais e emissão de laudos. Alterações nestes campos são auditadas compulsoriamente no SGQ.
@@ -311,7 +311,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <?php if ($isEdicao): ?>
                     <!-- Justificativa de alteração para auditoria ISO 7.5 -->
                     <div class="form-group" style="margin-top: 10px;">
-                        <label for="motivo_alteracao_sgq" style="color: #e3b341;">
+                        <label for="motivo_alteracao_sgq" style="color: #92400e;">
                             <i class="fas fa-pen-to-square"></i> Justificativa de Alteração / Renovação de Credencial (ISO 7.5)
                         </label>
                         <input type="text" 

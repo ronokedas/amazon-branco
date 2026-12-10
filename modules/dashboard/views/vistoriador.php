@@ -153,7 +153,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 }
 .dash-v-kpi--late .dash-v-kpi__icon { background: #fee2e2; color: #dc2626; }
 .dash-v-kpi--late.is-alert { border-color: #fca5a5; background: #fffaf0; }
-.dash-v-kpi--today .dash-v-kpi__icon { background: #fef3c7; color: #d97706; }
+.dash-v-kpi--today .dash-v-kpi__icon { background: #fef3c7; color: #b45309; }
 .dash-v-kpi--next .dash-v-kpi__icon { background: #ccfbf1; color: #0f766e; }
 .dash-v-kpi--draft .dash-v-kpi__icon { background: #e0f2fe; color: #0284c7; }
 .dash-v-kpi--waiting .dash-v-kpi__icon { background: #ede9fe; color: #7c3aed; }
@@ -165,7 +165,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     animation: pulseSignature 2.5s infinite;
 }
 .dash-v-kpi--signature.is-alert-signature .dash-v-kpi__icon {
-    background: #10b981;
+    background: #059669;
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
 }
@@ -303,15 +303,15 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     color: #b45309;
 }
 .dash-v-btn--warning-profile {
-    background: #d97706;
-    border-color: #d97706;
+    background: #b45309;
+    border-color: #b45309;
     color: #ffffff !important;
     font-size: 12px;
     font-weight: 700;
     padding: 7px 14px;
 }
 .dash-v-btn--warning-profile:hover {
-    background: #b45309;
+    background: #92400e;
 }
 
 .dash-v-signature-cards {
@@ -375,7 +375,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 }
 .dash-v-sig-badge--pending {
     background: #ecfdf5;
-    color: #059669;
+    color: #047857;
     border: 1px solid #a7f3d0;
     font-weight: 800;
 }
@@ -389,7 +389,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: #10b981;
+    background: #059669;
     color: #ffffff;
     display: grid;
     place-items: center;
@@ -425,7 +425,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     flex-wrap: wrap;
 }
 .dash-v-btn--sign-now {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
     color: #ffffff !important;
     border: none;
     font-size: 13.5px;
@@ -442,7 +442,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 .dash-v-btn--sign-now:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
 }
 .dash-v-btn--view-pdf {
     background: #ffffff;
@@ -503,7 +503,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 }
 .dash-v-kpi__sub {
     font-size: 10.5px;
-    color: #94a3b8;
+    color: #64748b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -666,10 +666,10 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     box-shadow: 0 10px 22px rgba(15, 118, 110, 0.38);
 }
 .dash-v-btn--continue {
-    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
 }
 .dash-v-btn--start {
-    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
 }
 .dash-v-btn--cta span { font-size: 14px; }
 .dash-v-btn--cta small { font-size: 11px; font-weight: 500; opacity: 0.9; margin-top: 2px; }
@@ -817,10 +817,10 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     border-radius: 999px;
     white-space: nowrap;
 }
-.status-pill.is-progress { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; }
-.status-pill.is-next { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
-.status-pill.is-late { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-.status-pill.is-today { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+.status-pill.is-progress { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+.status-pill.is-next { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+.status-pill.is-late { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.status-pill.is-today { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 .status-pill.is-as { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
 .btn-schedule-action {
@@ -841,7 +841,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
     background: #115e59;
 }
 .btn-schedule-action.is-continue {
-    background: #0284c7;
+    background: #0369a1;
 }
 .btn-schedule-action.is-continue:hover {
     background: #0369a1;
@@ -1155,7 +1155,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 
                     <div style="width:38px; height:38px; border-radius:8px; background:rgba(16, 185, 129, 0.2); border:1px solid rgba(16, 185, 129, 0.4); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
 
-                        <i class="fa-solid fa-award" style="font-size:1.25rem; color:#10b981;"></i>
+                        <i class="fa-solid fa-award" style="font-size:1.25rem; color:#047857;"></i>
 
                     </div>
 
@@ -1165,7 +1165,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 
                             <span>Relatórios Assinados com Sucesso</span>
 
-                            <span class="badge" style="background:#10b981; color:#fff; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
+                            <span class="badge" style="background:#047857; color:#fff; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
 
                                 <?= count($relatoriosProntosVist) ?> pronto<?= count($relatoriosProntosVist) === 1 ? '' : 's' ?>
 
@@ -1213,13 +1213,13 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 
                                     <span style="font-size:0.78rem; color:#64748b; display:block; margin-top:2px;">
 
-                                        Reg: <?= h($rp['embarcacao_registro'] ?: 'S/N') ?> · Relatório: <strong style="color:#059669;"><?= h($rp['numero']) ?></strong>
+                                        Reg: <?= h($rp['embarcacao_registro'] ?: 'S/N') ?> · Relatório: <strong style="color:#047857;"><?= h($rp['numero']) ?></strong>
 
                                     </span>
 
                                 </div>
 
-                                <button type="button" onclick="dispensarAlertaVistoriador(this, '<?= h($rp['id']) ?>')" style="background:transparent; border:none; color:#94a3b8; font-size:1.15rem; cursor:pointer; padding:0 4px; line-height:1;" title="Dispensar este aviso">&times;</button>
+                                <button type="button" onclick="dispensarAlertaVistoriador(this, '<?= h($rp['id']) ?>')" style="background:transparent; border:none; color:#64748b; font-size:1.15rem; cursor:pointer; padding:4px 8px; line-height:1;" title="Dispensar este aviso">&times;</button>
 
                             </div>
 
@@ -1237,7 +1237,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
 
                             <?php if ($podeEmitirCert): ?>
 
-                                <a href="<?= APP_URL ?>documentacao/novo_certificado?vistoria_id=<?= urlencode($rp['id']) ?>&agendamento_id=<?= urlencode((string)$rp['agendamento_id']) ?>" class="btn btn-sm btn-success" style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:5px; font-weight:700; background:#059669; border-color:#059669;">
+                                <a href="<?= APP_URL ?>documentacao/novo_certificado?vistoria_id=<?= urlencode($rp['id']) ?>&agendamento_id=<?= urlencode((string)$rp['agendamento_id']) ?>" class="btn btn-sm btn-success" style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:5px; font-weight:700; background:#047857; border-color:#047857;">
 
                                     <i class="fa-solid fa-certificate"></i> Gerar Certificado
 
@@ -1549,7 +1549,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
                                 </td>
                                 <td style="text-align: right;">
                                     <?php if ($pendenteAssinaturaHist): ?>
-                                        <a href="<?= APP_URL ?>minhas-assinaturas" class="dash-v-btn" style="font-size: 11.5px; padding: 5px 12px; background: #10b981; color: #ffffff !important; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);" title="Assinar Relatório Aprovado">
+                                        <a href="<?= APP_URL ?>minhas-assinaturas" class="dash-v-btn" style="font-size: 11.5px; padding: 5px 12px; background: #047857; color: #ffffff !important; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);" title="Assinar Relatório Aprovado">
                                             <i class="fa-solid fa-pen-nib"></i> Assinar
                                         </a>
                                     <?php else: ?>
@@ -1584,7 +1584,7 @@ function obterStatusHistoricoInfo(string $status, string $assinaturaStatus = '')
         </div>
         <div style="padding:15px 22px;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px">
             <button type="button" class="btn btn-secondary" id="dashCancelarAssinatura">Cancelar</button>
-            <button type="button" class="btn btn-success" id="dashConfirmarAssinatura" style="background:#059669;border-color:#059669;font-weight:700;">
+            <button type="button" class="btn btn-success" id="dashConfirmarAssinatura" style="background:#047857;border-color:#047857;font-weight:700;">
                 <i class="fa-solid fa-location-dot"></i> Permitir localização e assinar
             </button>
         </div>

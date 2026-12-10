@@ -126,7 +126,8 @@ body {
 .page-content {
     flex: 1;
     padding: 28px 32px;
-    max-width: 1280px;
+    /* hscroll-central: largura total (antes max-width:1280px) */
+    max-width: none;
     width: 100%;
     box-sizing: border-box;
     margin: 0 auto;
@@ -1627,7 +1628,8 @@ input::placeholder { color: var(--text-tertiary); }
 .conteudo-principal {
     margin-left: 0;
     padding: 25px;
-    max-width: 1280px;
+    /* hscroll-central: largura total (antes max-width:1280px) */
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     box-sizing: border-box;

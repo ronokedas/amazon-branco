@@ -339,9 +339,9 @@
     border-color: var(--cor-destaque);
 }
 .emb-filtro-btn.is-active {
-    background: var(--cor-destaque);
+    background: #087b5c;
     color: #fff;
-    border-color: var(--cor-destaque);
+    border-color: #087b5c;
     font-weight: 600;
 }
 @media (max-width: 720px) {

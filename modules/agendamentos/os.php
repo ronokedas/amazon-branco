@@ -158,10 +158,10 @@ $titulo_page = 'OS ' . $os['numero'] . ' - ERP Sistema';
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            .badge-success { background: #2ECC71 !important; color: #fff !important; }
-            .badge-warning { background: #F39C12 !important; color: #fff !important; }
-            .badge-info    { background: #3498DB !important; color: #fff !important; }
-            .badge-danger  { background: #E74C3C !important; color: #fff !important; }
+            .badge-success { background: #2ECC71 !important; color: #1e293b !important; }
+            .badge-warning { background: #F39C12 !important; color: #1e293b !important; }
+            .badge-info    { background: #3498DB !important; color: #1e293b !important; }
+            .badge-danger  { background: #E74C3C !important; color: #1e293b !important; }
             table { border-collapse: collapse !important; }
             table td, table th { border: 1px solid #999 !important; }
             .section-title {

@@ -134,7 +134,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
             <!-- 1. IDENTIFICAÇÃO E PERFIL NAVAL -->
             <div class="card mb-4" style="border: 1px solid var(--cor-borda); border-radius: 8px; padding: 20px; background: var(--cor-card-bg, #fff);">
-                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--cor-primaria); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
+                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--cor-primaria, #1e4d3f); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
                     <i class="fas fa-id-card"></i> 1. Identificação e Perfil Naval
                 </h4>
 
@@ -319,7 +319,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
             <!-- 3. TIPOS DE EMBARCAÇÃO QUE ATENDE (CONDICIONAL DESPACHANTE) -->
             <div id="secao_despachante_tipos" class="card mb-4" style="border: 1px solid var(--cor-borda); border-radius: 8px; padding: 20px; background: var(--cor-card-bg, #fff); <?php echo $cliente['perfil'] === 'despachante' ? '' : 'display: none;'; ?>">
-                <h4 style="margin-top: 0; margin-bottom: 10px; color: var(--cor-primaria); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
+                <h4 style="margin-top: 0; margin-bottom: 10px; color: var(--cor-primaria, #1e4d3f); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
                     <i class="fas fa-tags"></i> 3. Tipos de Embarcação que Atende
                 </h4>
                 <p class="text-muted" style="margin-bottom: 14px; font-size: 0.9rem;">
@@ -349,7 +349,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
             <!-- 4. DADOS BANCÁRIOS E RECEBIMENTO FINANCEIRO -->
             <div id="secao_financeira" class="card mb-4" style="border: 1px solid var(--cor-borda); border-radius: 8px; padding: 20px; background: var(--cor-card-bg, #fff);">
-                <h4 style="margin-top: 0; margin-bottom: 10px; color: var(--cor-primaria); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
+                <h4 style="margin-top: 0; margin-bottom: 10px; color: var(--cor-primaria, #1e4d3f); font-size: 1.1rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
                     <i class="fas fa-money-bill-wave"></i> 4. Dados Bancários / PIX
                 </h4>
                 <p class="text-muted" style="margin-bottom: 15px; font-size: 0.9rem;">
@@ -493,7 +493,7 @@ function atualizarTipoChip(checkbox) {
     const icone = label.querySelector('i');
     if (checkbox.checked) {
         label.classList.add('is-selected');
-        label.style.borderColor = 'var(--cor-primaria)';
+        label.style.borderColor = 'var(--cor-primaria, #1e4d3f)';
         icone.className = 'fas fa-check-circle text-success';
     } else {
         label.classList.remove('is-selected');
@@ -533,7 +533,7 @@ document.getElementById('buscaEmbarcacao').addEventListener('input', function() 
     .then(data => {
         resDiv.innerHTML = '';
         if (!data || data.length === 0) {
-            resDiv.innerHTML = '<div style="padding: 12px; color: var(--cor-texto-mutado);">Nenhuma embarcação encontrada com este termo.</div>';
+            resDiv.innerHTML = '<div style="padding: 12px; color: var(--cor-texto-secundario);">Nenhuma embarcação encontrada com este termo.</div>';
         } else {
             data.forEach(item => {
                 const div = document.createElement('div');

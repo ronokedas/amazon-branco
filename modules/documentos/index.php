@@ -51,7 +51,7 @@ $rotasDocumento = [
     'lc'       => ['rota' => 'documentacao/lc/pdf',          'permissao' => 'doc_lc',    'rotulo' => 'Licença (LC/LA/LR/LCEC)'],
     'cht'      => ['rota' => 'documentacao/cht/pdf',         'permissao' => 'doc_cht',   'rotulo' => 'Certificado CHT'],
     'vistoria' => ['rota' => 'vistorias/relatorio_pdf',      'permissao' => 'vistorias', 'rotulo' => 'Relatório de Vistoria'],
-    'protocolo'=> ['rota' => 'protocolos/pdf',               'permissao' => 'protocolos_documentais', 'rotulo' => 'Protocolo'],
+    'protocolo'=> ['rota' => 'protocolos/pdf-dossie',        'permissao' => 'protocolos_documentais', 'rotulo' => 'Protocolo'],
     'analise'  => ['rota' => 'analises-planos/parecer-pdf',  'permissao' => 'analise_planos', 'rotulo' => 'Análise de Planos'],
 ];
 
@@ -176,7 +176,8 @@ if ($embarcacao !== null) {
         WHERE t.embarcacao_id = :emb" . (++$iEmb);
     $ramos['analise'] = "SELECT 'analise' AS tipo, t.numero, DATE(t.criado_em) AS data_doc, t.status,
             CONCAT(COALESCE(t.tipo_processo, ''), IF(t.objeto IS NULL OR t.objeto = '', '', CONCAT(' · ', t.objeto))) AS vinculo,
-            c.nome AS cliente_nome, t.id AS doc_id
+            c.nome AS cliente_nome,
+            (SELECT p.id FROM analise_planos_pareceres p WHERE p.analise_id = t.id ORDER BY p.versao DESC LIMIT 1) AS doc_id
         FROM analises_planos t
         LEFT JOIN clientes c ON c.id = t.solicitante_id
         WHERE t.embarcacao_id = :emb" . (++$iEmb);
@@ -404,7 +405,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <p><?= ($busca !== '' || $tipoFiltro !== '') ? 'Nenhum resultado para os filtros aplicados.' : 'Esta embarcação ainda não possui documentos vinculados no sistema.' ?></p>
                 </div>
             <?php else: ?>
-                <table id="tabelaDocumentos">
+                <div class="table-responsive"><table id="tabelaDocumentos">
                     <thead>
                         <tr>
                             <th>Tipo</th>
@@ -421,11 +422,12 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         <?php
                             $meta = $rotasDocumento[$d['tipo']] ?? null;
                             $podeAbrir = false;
-                            if ($meta !== null) {
+                            if ($meta !== null && !empty($d['doc_id'])) {
                                 $podeAbrir = $d['tipo'] === 'vistoria'
                                     ? (podeAcessar('vistorias') || podeAcessar('analise_planos'))
                                     : podeAcessar($meta['permissao']);
                             }
+                            $semPdf = $d['tipo'] === 'analise' && empty($d['doc_id']);
                         ?>
                         <tr>
                             <td><strong><?= h($meta['rotulo'] ?? $d['tipo']) ?></strong></td>
@@ -436,17 +438,17 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                             <td><?= h($d['cliente_nome'] ?: '-') ?></td>
                             <td style="text-align: center;">
                                 <?php if ($podeAbrir && $meta !== null): ?>
-                                    <a href="<?= APP_URL ?><?= h($meta['rota']) ?>?id=<?= urlencode($d['doc_id']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" title="Abrir <?= h($meta['rotulo']) ?>">
+                                    <a href="<?= APP_URL ?><?= h($meta['rota']) ?>?id=<?= urlencode($d['doc_id']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm btn-has-text" title="Abrir <?= h($meta['rotulo']) ?>">
                                         <i class="fas fa-file-pdf"></i> PDF
                                     </a>
                                 <?php else: ?>
-                                    <span class="text-muted" title="Você não tem permissão para abrir este tipo de documento.">—</span>
+                                    <span class="text-muted" title="<?= $semPdf ? 'Ainda não há parecer (RAP) emitido para esta análise.' : 'Você não tem permissão para abrir este tipo de documento.' ?>">—</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
             <?php endif; ?>
 
             <div class="card-footer" style="padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
@@ -502,7 +504,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <p><?= $busca !== '' ? 'Nenhum resultado para os termos pesquisados.' : 'Não há embarcações ativas cadastradas.' ?></p>
                 </div>
             <?php else: ?>
-                <table id="tabelaEmbarcacoesDocumentos">
+                <div class="table-responsive"><table id="tabelaEmbarcacoesDocumentos">
                     <thead>
                         <tr>
                             <th>Embarcação</th>
@@ -530,14 +532,14 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                                 <?php endif; ?>
                             </td>
                             <td style="text-align: center;">
-                                <a href="<?= h($urlBase(['embarcacao_id' => $e['id'], 'busca' => '', 'tipo' => '', 'pagina' => 1])) ?>" class="btn btn-primary btn-sm" title="Ver documentos da embarcação">
+                                <a href="<?= h($urlBase(['embarcacao_id' => $e['id'], 'busca' => '', 'tipo' => '', 'pagina' => 1])) ?>" class="btn btn-primary btn-sm btn-has-text" title="Ver documentos da embarcação">
                                     <i class="fas fa-folder-open"></i> Documentos
                                 </a>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
             <?php endif; ?>
 
             <div class="card-footer" style="padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">

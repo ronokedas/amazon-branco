@@ -586,7 +586,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <?php echo $editando ? "Atualizar Relatorio" : "Salvar Relatorio"; ?>
                 </button>
                 <?php if ($editando && !empty($vistoria["id"])): ?>
-                    <a href="<?php echo APP_URL; ?>vistorias/relatorio_pdf.php?id=<?php echo urlencode($vistoria["id"]); ?>" target="_blank" class="btn btn-info report-footer-pdf" style="color: #fff;">
+                    <a href="<?php echo APP_URL; ?>vistorias/relatorio_pdf.php?id=<?php echo urlencode($vistoria["id"]); ?>" target="_blank" class="btn btn-primary report-footer-pdf">
                         <i class="fas fa-file-pdf"></i> Visualizar Relatório
                     </a>
                 <?php else: ?>

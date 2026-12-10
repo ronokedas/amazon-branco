@@ -202,7 +202,7 @@ try {
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
             <div style="color: #64748b; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Total no Catálogo</div>
-            <div style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin: 4px 0;"><?= $totalAtivas ?> <span style="font-size: 0.85rem; font-weight: 500; color: #94a3b8;">/ <?= $totalGeral ?> itens</span></div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin: 4px 0;"><?= $totalAtivas ?> <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">/ <?= $totalGeral ?> itens</span></div>
             <div style="font-size: 11px; color: #059669;"><i class="fa-solid fa-check"></i> Itens normativos homologados</div>
         </div>
 
@@ -231,7 +231,7 @@ try {
             <div>
                 <label style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 5px; text-transform: uppercase;">Buscar por Código ou Descrição</label>
                 <div style="position: relative;">
-                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 11px; color: #94a3b8; font-size: 13px;"></i>
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 11px; color: #64748b; font-size: 13px;"></i>
                     <input type="text" name="busca" id="filtro_busca_input" value="<?= h($filtro_busca) ?>" placeholder="Digite código, palavra-chave (ex: prumo, colete, extintor)..." class="form-control form-control-sm" style="padding-left: 34px; height: 38px; border-radius: 6px;" autocomplete="off">
                 </div>
             </div>
@@ -307,14 +307,14 @@ try {
                 <tbody>
                     <?php if (empty($exigencias)): ?>
                         <tr>
-                            <td colspan="8" style="padding: 40px 20px; text-align: center; color: #94a3b8;">
+                            <td colspan="8" style="padding: 40px 20px; text-align: center; color: #64748b;">
                                 <i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
                                 Nenhuma exigência encontrada com os filtros selecionados.
                             </td>
                         </tr>
                     <?php else: ?>
                         <tr id="tr_nenhuma_encontrada" style="display: none;">
-                            <td colspan="8" style="padding: 40px 20px; text-align: center; color: #94a3b8;">
+                            <td colspan="8" style="padding: 40px 20px; text-align: center; color: #64748b;">
                                 <i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
                                 Nenhuma exigência encontrada para o termo pesquisado.
                             </td>
@@ -408,7 +408,7 @@ try {
             <h3 id="modalExigenciaTitulo" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-plus-circle" style="color: #0b5944;"></i> Nova Exigência NORMAM-202
             </h3>
-            <button type="button" onclick="fecharModalExigencia()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #94a3b8;">&times;</button>
+            <button type="button" onclick="fecharModalExigencia()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;">&times;</button>
         </div>
 
         <form method="POST" action="<?= APP_URL ?>configuracoes/normam202/actions" style="display: flex; flex-direction: column; overflow-y: auto; flex: 1;">
@@ -421,7 +421,7 @@ try {
                     <div>
                         <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">Código Interno</label>
                         <input type="text" name="codigo_interno" id="modal_codigo_interno" class="form-control" placeholder="Ex: EX-557" style="font-family: monospace;">
-                        <small style="color: #94a3b8; font-size: 10.5px;">Deixe vazio para auto-gerar</small>
+                        <small style="color: #64748b; font-size: 10.5px;">Deixe vazio para auto-gerar</small>
                     </div>
 
                     <div>

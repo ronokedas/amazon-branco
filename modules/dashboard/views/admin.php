@@ -147,15 +147,15 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-kpi-card__sub strong {
-    color: var(--cor-destaque, #56e0ad);
+    color: #047857;
 }
 
 /* Cores temáticas dos KPIs */
-.kpi-frota .dash-kpi-card__icon { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
-.kpi-vistorias .dash-kpi-card__icon { background: rgba(86, 224, 173, 0.15); color: #56e0ad; }
-.kpi-certificados .dash-kpi-card__icon { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-.kpi-engenharia .dash-kpi-card__icon { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-.kpi-financeiro .dash-kpi-card__icon { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.kpi-frota .dash-kpi-card__icon { background: rgba(14, 165, 233, 0.15); color: #0284c7; }
+.kpi-vistorias .dash-kpi-card__icon { background: rgba(86, 224, 173, 0.15); color: #047857; }
+.kpi-certificados .dash-kpi-card__icon { background: rgba(168, 85, 247, 0.15); color: #7e22ce; }
+.kpi-engenharia .dash-kpi-card__icon { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+.kpi-financeiro .dash-kpi-card__icon { background: rgba(34, 197, 94, 0.15); color: #15803d; }
 
 /* 3. Painel de Ações Críticas & Decisões */
 .dash-decisions-panel {
@@ -167,7 +167,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-decisions-header {
-    background: <?= $totalPendencias > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255, 255, 255, 0.02)' ?>;
+    background: <?= $totalPendencias > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(15, 23, 42, 0.03)' ?>;
     padding: 14px 22px;
     border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
     display: flex;
@@ -226,7 +226,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-decision-item {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(15, 23, 42, 0.03);
     border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
     border-radius: 10px;
     padding: 12px 14px;
@@ -238,7 +238,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-decision-item:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(15, 23, 42, 0.05);
     border-color: var(--cor-destaque, #56e0ad);
 }
 
@@ -260,7 +260,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 .dash-decision-item__cta {
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--cor-destaque, #56e0ad);
+    color: #047857;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -282,11 +282,22 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 /* 4. Layout 65% / 35% */
 .dash-main-layout {
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 20px;
 }
 
-@media (max-width: 1024px) {
+/* Sem isto, o min-content dos itens (ex.: textos nowrap de Atividades
+   Recentes, com ~2160px) inflava a trilha 1fr e empurrava o layout para
+   fora da tela mesmo empilhado. */
+.dash-main-layout > * {
+    min-width: 0;
+}
+
+/* Frente B (rolagem horizontal): a coluna fixa de 340px + a tabela de
+   vistorias (~920px) nao cabem no conteudo ate ~1560px de viewport; sem
+   este breakpoint a coluna da direita era empurrada para fora da tela e
+   cortada (html/body tem overflow-x: clip, sem rolagem para alcança-la). */
+@media (max-width: 1560px) {
     .dash-main-layout {
         grid-template-columns: 1fr;
     }
@@ -307,7 +318,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 
 .dash-card-header {
     padding: 14px 20px;
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(15, 23, 42, 0.02);
     border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.06));
     display: flex;
     align-items: center;
@@ -327,7 +338,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 .dash-card-header a {
     font-size: 0.78rem;
     font-weight: 600;
-    color: var(--cor-destaque, #56e0ad);
+    color: #047857;
     text-decoration: none;
 }
 
@@ -360,7 +371,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-vistorias-table tr:hover td {
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(15, 23, 42, 0.03);
 }
 
 .dash-vessel-cell {
@@ -387,10 +398,10 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
     white-space: nowrap;
 }
 
-.status-andamento { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
-.status-analise { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-.status-aprovada { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-.status-retorno { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.status-andamento { background: rgba(14, 165, 233, 0.15); color: #0369a1; }
+.status-analise { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+.status-aprovada { background: rgba(34, 197, 94, 0.15); color: #15803d; }
+.status-retorno { background: rgba(239, 68, 68, 0.15); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.3); }
 
 /* Sub-grid de Engenharia e Capitania */
 .dash-subgrid {
@@ -417,7 +428,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 .dash-subitem {
     padding: 10px 12px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.025);
+    background: rgba(15, 23, 42, 0.03);
     border: 1px solid var(--border, rgba(255, 255, 255, 0.05));
     display: flex;
     justify-content: space-between;
@@ -429,8 +440,8 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-subitem:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--cor-destaque, #56e0ad);
+    background: rgba(15, 23, 42, 0.05);
+    color: #047857;
 }
 
 /* Coluna Lateral */
@@ -446,13 +457,13 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
 }
 
 .dash-agenda-item:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(15, 23, 42, 0.03);
 }
 
 .dash-agenda-time {
     padding: 4px 8px;
     background: rgba(86, 224, 173, 0.15);
-    color: var(--cor-destaque, #56e0ad);
+    color: #047857;
     border-radius: 6px;
     font-size: 0.8rem;
     font-weight: 700;
@@ -539,7 +550,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                 <div>
                     <h2 style="margin:0; font-size:1.18rem; font-weight:800; color:#064e3b; display:flex; align-items:center; gap:8px;">
                         <span>Relatórios Vistoriados e Assinados Prontos para Certificação</span>
-                        <span style="background:#059669; color:#ffffff; font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:999px; letter-spacing:0.04em;">
+                        <span style="background:#047857; color:#ffffff; font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:999px; letter-spacing:0.04em;">
                             <?= count($relatoriosProntos) ?> <?= count($relatoriosProntos) === 1 ? 'RELATÓRIO' : 'RELATÓRIOS' ?>
                         </span>
                     </h2>
@@ -564,10 +575,10 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                     <?= h($rp['embarcacao_nome']) ?>
                                 </strong>
                                 <span style="font-size:0.8rem; color:#475569; display:block; margin-top:3px;">
-                                    Reg: <strong><?= h($rp['embarcacao_registro'] ?: 'S/N') ?></strong> · Relatório: <strong style="color:#059669;"><?= h($rp['numero']) ?></strong>
+                                    Reg: <strong><?= h($rp['embarcacao_registro'] ?: 'S/N') ?></strong> · Relatório: <strong style="color:#047857;"><?= h($rp['numero']) ?></strong>
                                 </span>
                             </div>
-                            <button type="button" onclick="dispensarAlertaCertificado(this, '<?= h($rp['id']) ?>')" style="background:transparent; border:none; color:#94a3b8; font-size:1.25rem; cursor:pointer; padding:0 4px; line-height:1;" title="Dispensar este alerta para você">&times;</button>
+                            <button type="button" onclick="dispensarAlertaCertificado(this, '<?= h($rp['id']) ?>')" style="background:transparent; border:none; color:#64748b; font-size:1.25rem; cursor:pointer; padding:4px 8px; line-height:1;" title="Dispensar este alerta para você">&times;</button>
                         </div>
                         <div style="font-size:0.79rem; color:#334155; margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                             <span><i class="fa-solid fa-user-check" style="color:#059669;"></i> <?= h($rp['vistoriador_nome'] ?: 'Vistoriador') ?></span>
@@ -577,7 +588,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     </div>
 
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; border-top:1px solid #f1f5f9; flex-wrap:wrap;">
-                        <a href="<?= APP_URL ?>documentacao/novo_certificado?vistoria_id=<?= urlencode($rp['id']) ?>&agendamento_id=<?= urlencode((string)$rp['agendamento_id']) ?>" class="btn btn-sm btn-success" style="flex:1; min-width:140px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700; background:#059669; border-color:#059669; box-shadow:0 2px 6px rgba(5, 150, 105, 0.25);">
+                        <a href="<?= APP_URL ?>documentacao/novo_certificado?vistoria_id=<?= urlencode($rp['id']) ?>&agendamento_id=<?= urlencode((string)$rp['agendamento_id']) ?>" class="btn btn-sm btn-success" style="flex:1; min-width:140px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700; background:#047857; border-color:#047857; box-shadow:0 2px 6px rgba(5, 150, 105, 0.25);">
                             <i class="fa-solid fa-certificate"></i> Gerar Certificado
                         </a>
                         <a href="<?= APP_URL ?>vistorias/relatorio?agendamento_id=<?= urlencode((string)$rp['agendamento_id']) ?>&vistoria_id=<?= urlencode($rp['id']) ?>" class="btn btn-sm btn-outline-secondary" style="display:inline-flex; align-items:center; gap:4px; font-weight:600;" title="Ver detalhes do relatório">
@@ -654,15 +665,15 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
     <section class="dash-decisions-panel">
         <div class="dash-decisions-header">
             <h2 class="dash-decisions-title">
-                <i class="fa-solid fa-bolt" style="color: <?= $totalPendencias > 0 ? '#f59e0b' : 'var(--cor-destaque, #56e0ad)' ?>;"></i>
+                <i class="fa-solid fa-bolt" style="color: <?= $totalPendencias > 0 ? '#b45309' : 'var(--cor-destaque, #56e0ad)' ?>;"></i>
                 Fila de Ações & Decisões Operacionais
             </h2>
             <?php if ($totalPendencias > 0): ?>
-                <span class="dash-decisions-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">
+                <span class="dash-decisions-badge" style="background: rgba(245, 158, 11, 0.15); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.3);">
                     <?= $totalPendencias ?> pendência<?= $totalPendencias === 1 ? '' : 's' ?> que precisa<?= $totalPendencias === 1 ? '' : 'm' ?> de ação
                 </span>
             <?php else: ?>
-                <span class="dash-decisions-badge" style="background: rgba(86, 224, 173, 0.15); color: var(--cor-destaque, #56e0ad); border: 1px solid rgba(86, 224, 173, 0.3);">
+                <span class="dash-decisions-badge" style="background: rgba(86, 224, 173, 0.15); color: #047857; border: 1px solid rgba(86, 224, 173, 0.3);">
                     <i class="fa-solid fa-circle-check"></i> Operação 100% em dia
                 </span>
             <?php endif; ?>
@@ -675,7 +686,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     <span class="dash-decision-col__title">
                         <i class="fa-solid fa-triangle-exclamation text-warning"></i> Retornos de Exigências
                     </span>
-                    <span class="badge" style="background: rgba(255,255,255,0.08);"><?= $totalRetornos ?></span>
+                    <span class="badge" style="background: #f1f5f9; color: #334155;"><?= $totalRetornos ?></span>
                 </div>
                 <?php if (empty($dashboard['fluxo_retornos_as'])): ?>
                     <div class="dash-decision-empty">
@@ -689,7 +700,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                             <div class="dash-decision-item__vessel"><?= h($ret['embarcacao']) ?></div>
                             <div class="dash-decision-item__meta">
                                 <span><?= h($ret['numero']) ?></span> · 
-                                <strong style="color: <?= ($ret['tipo'] ?? '') === 'AS' ? '#ef4444' : '#fbbf24' ?>;">
+                                <strong style="color: <?= ($ret['tipo'] ?? '') === 'AS' ? '#dc2626' : '#b45309' ?>;">
                                     <?= ($ret['tipo'] ?? '') === 'AS' ? 'Retorno A/S (Impeditivo)' : 'Retorno de Exigências' ?>
                                 </strong>
                             </div>
@@ -705,7 +716,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     <span class="dash-decision-col__title">
                         <i class="fa-solid fa-clipboard-check text-info"></i> Aprovação de Vistorias
                     </span>
-                    <span class="badge" style="background: rgba(255,255,255,0.08);"><?= $totalAprovacoes ?></span>
+                    <span class="badge" style="background: #f1f5f9; color: #334155;"><?= $totalAprovacoes ?></span>
                 </div>
                 <?php if (empty($dashboard['fluxo_aprovacoes'])): ?>
                     <div class="dash-decision-empty">
@@ -731,7 +742,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     <span class="dash-decision-col__title">
                         <i class="fa-solid fa-file-signature text-success"></i> Propostas Assinadas
                     </span>
-                    <span class="badge" style="background: rgba(255,255,255,0.08);"><?= $totalAssinadas ?></span>
+                    <span class="badge" style="background: #f1f5f9; color: #334155;"><?= $totalAssinadas ?></span>
                 </div>
                 <?php if (empty($dashboard['fluxo_assinadas'])): ?>
                     <div class="dash-decision-empty">
@@ -747,10 +758,12 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                             $urlAgendar = APP_URL . 'analises-planos/form?proposta_id=' . urlencode($prop['proposta_id']);
                             $txtCta = 'Agendar Análise';
                             $corBorda = '#0284c7';
+                            $corCta = '#0369a1';
                         } else {
                             $urlAgendar = $prop['agendamento_id'] ? APP_URL.'agendamentos/form?id='.urlencode($prop['agendamento_id']) : APP_URL.'agendamentos/form?proposta_id='.urlencode($prop['proposta_id']);
                             $txtCta = 'Agendar Vistoria';
                             $corBorda = '#10b981';
+                            $corCta = '#047857';
                         }
                     ?>
                         <a href="<?= h($urlAgendar) ?>" class="dash-decision-item" style="border-left: 3px solid <?= $corBorda ?>;">
@@ -761,7 +774,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                     · <span class="badge" style="background:#e0f2fe; color:#0369a1; font-size:0.7rem; padding:2px 6px; border-radius:4px;">Análise de Planos</span>
                                 <?php endif; ?>
                             </div>
-                            <div class="dash-decision-item__cta" style="color:<?= $corBorda ?>;"><?= $txtCta ?> <i class="fa-solid fa-arrow-right"></i></div>
+                            <div class="dash-decision-item__cta" style="color:<?= $corCta ?>;"><?= $txtCta ?> <i class="fa-solid fa-arrow-right"></i></div>
                         </a>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -773,7 +786,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     <span class="dash-decision-col__title">
                         <i class="fa-solid fa-cloud-arrow-up text-primary"></i> Pranchas Pendentes
                     </span>
-                    <span class="badge" style="background: rgba(255,255,255,0.08);"><?= $totalDocumentosPendentes ?></span>
+                    <span class="badge" style="background: #f1f5f9; color: #334155;"><?= $totalDocumentosPendentes ?></span>
                 </div>
                 <?php if (empty($dashboard['fluxo_documentos_pendentes'])): ?>
                     <div class="dash-decision-empty">
@@ -785,11 +798,11 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                             <div class="dash-decision-item__vessel"><?= h($docP['embarcacao']) ?></div>
                             <div class="dash-decision-item__meta">
                                 <span><?= h($docP['numero']) ?></span> · 
-                                <strong style="color: #38bdf8;">
+                                <strong style="color: #0369a1;">
                                     <?= h($docP['analista_nome'] ? 'Analista: ' . $docP['analista_nome'] : 'Sem analista') ?>
                                 </strong>
                             </div>
-                            <div class="dash-decision-item__cta" style="color:#38bdf8;">Anexar pranchas <i class="fa-solid fa-paperclip"></i></div>
+                            <div class="dash-decision-item__cta" style="color:#0369a1;">Anexar pranchas <i class="fa-solid fa-paperclip"></i></div>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -914,20 +927,20 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                         <div style="display:flex; align-items:center; gap:6px;">
                                             <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= h($an['embarcacao']) ?></strong>
                                             <?php if ($armadorFiles === 0): ?>
-                                                <span class="badge" style="background:rgba(239, 68, 68, 0.2); color:#f87171; font-size:0.68rem; padding:2px 6px;" title="Nenhuma prancha recebida do armador">Sem Pranchas</span>
+                                                <span class="badge" style="background:rgba(239, 68, 68, 0.2); color:#b91c1c; font-size:0.68rem; padding:2px 6px;" title="Nenhuma prancha recebida do armador">Sem Pranchas</span>
                                             <?php else: ?>
-                                                <span class="badge" style="background:rgba(2, 132, 199, 0.2); color:#38bdf8; font-size:0.68rem; padding:2px 6px;" title="<?= $armadorFiles ?> documento(s) recebido(s) do armador"><i class="fa-solid fa-file-check"></i> <?= $armadorFiles ?> doc(s)</span>
+                                                <span class="badge" style="background:rgba(2, 132, 199, 0.2); color:#0369a1; font-size:0.68rem; padding:2px 6px;" title="<?= $armadorFiles ?> documento(s) recebido(s) do armador"><i class="fa-solid fa-file-check"></i> <?= $armadorFiles ?> doc(s)</span>
                                             <?php endif; ?>
                                         </div>
                                         <small style="color: var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                             <?= h($an['numero']) ?> · <?= h($an['servico_nome'] ?: mb_strimwidth($an['objeto'], 0, 24, '…')) ?>
                                             <?php if (!empty($an['analista_nome'])): ?>
-                                                · <span style="color:#94a3b8;"><i class="fa-solid fa-user-gear"></i> <?= h($an['analista_nome']) ?></span>
+                                                · <span style="color:#64748b;"><i class="fa-solid fa-user-gear"></i> <?= h($an['analista_nome']) ?></span>
                                             <?php endif; ?>
                                         </small>
                                     </a>
                                     <div style="display:flex; align-items:center; gap:6px;">
-                                        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-size: 0.68rem; padding:4px 6px;">
+                                        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #b45309; font-size: 0.68rem; padding:4px 6px;">
                                             <?= h($an['status']) ?>
                                         </span>
                                         <button type="button" class="btn btn-sm btn-outline-primary" style="font-size:0.75rem; padding:4px 8px; border-radius:6px; white-space:nowrap;" onclick="abrirModalAnexoSecretaria('<?= h($an['id']) ?>', '<?= h(addslashes($an['embarcacao'])) ?>', '<?= h(addslashes($an['numero'])) ?>', '<?= h(addslashes($an['analista_nome'] ?? 'Analista Técnico')) ?>')" title="Anexar pranchas e documentos do armador">
@@ -955,7 +968,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                         <strong style="display: block;"><?= h($dos['numero']) ?></strong>
                                         <small style="color: var(--cor-texto-secundario);"><?= h($dos['embarcacao'] ?: 'Geral') ?> · <?= h(mb_strimwidth($dos['assunto'], 0, 24, '…')) ?></small>
                                     </div>
-                                    <span class="badge" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; font-size: 0.7rem;">
+                                    <span class="badge" style="background: rgba(14, 165, 233, 0.15); color: #0369a1; font-size: 0.7rem;">
                                         <?= h($dos['status']) ?>
                                     </span>
                                 </a>
@@ -997,7 +1010,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                         </a>
                     <?php endforeach; ?>
                     <div style="padding: 10px; text-align: center; border-top: 1px solid var(--border, rgba(255,255,255,0.05));">
-                        <a href="<?= APP_URL ?>agendamentos" style="font-size: 0.78rem; color: var(--cor-destaque, #56e0ad); font-weight: 600;">
+                        <a href="<?= APP_URL ?>agendamentos" style="font-size: 0.78rem; color: #047857; font-weight: 600;">
                             Ver calendário completo <i class="fa-solid fa-chevron-right"></i>
                         </a>
                     </div>
@@ -1023,7 +1036,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                     <?= h($vist['nome']) ?>
                                 </div>
                                 <div style="display: flex; gap: 8px; font-size: 0.74rem;">
-                                    <span class="badge" style="background: rgba(86, 224, 173, 0.1); color: var(--cor-destaque, #56e0ad);" title="Vistorias Futuras">
+                                    <span class="badge" style="background: rgba(86, 224, 173, 0.1); color: #047857;" title="Vistorias Futuras">
                                         <?= (int)$vist['futuras'] ?> fut.
                                     </span>
                                     <?php if ((int)$vist['atrasadas'] > 0): ?>
@@ -1058,9 +1071,9 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                         $tag = $hasUrl ? 'a' : 'div';
                         $hrefAttr = $hasUrl ? 'href="' . h($ativ['url']) . '"' : '';
                         ?>
-                        <<?= $tag ?> <?= $hrefAttr ?> class="dash-activity-item <?= $hasUrl ? 'dash-activity-item--clickable' : '' ?>" style="text-decoration:none; color:inherit; display:flex; align-items:flex-start; gap:12px; padding:8px 10px; border-radius:8px; transition:background .15s; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04);">
-                            <div style="width:28px; height:28px; border-radius:6px; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
-                                <i class="<?= h($ativ['icone'] ?? 'fa-solid fa-circle-check') ?>" style="color: <?= h($ativ['cor_icone'] ?? '#10b981') ?>; font-size: 0.9rem;"></i>
+                        <<?= $tag ?> <?= $hrefAttr ?> class="dash-activity-item <?= $hasUrl ? 'dash-activity-item--clickable' : '' ?>" style="text-decoration:none; color:inherit; display:flex; align-items:flex-start; gap:12px; padding:8px 10px; border-radius:8px; transition:background .15s; background:rgba(15,23,42,0.03); border:1px solid rgba(15,23,42,0.08);">
+                            <div style="width:28px; height:28px; border-radius:6px; background:rgba(15,23,42,0.05); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                                <i class="<?= h($ativ['icone'] ?? 'fa-solid fa-circle-check') ?>" style="color: <?= h($ativ['cor_icone'] ?? '#047857') ?>; font-size: 0.9rem;"></i>
                             </div>
                             <div style="flex:1; min-width:0;">
                                 <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
@@ -1077,7 +1090,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                                     </div>
                                 <?php endif; ?>
                                 <div style="font-size:0.75rem; color:#64748b; margin-top:4px; display:flex; align-items:center; gap:6px;">
-                                    <span style="font-weight:600; color:#cbd5e1;"><?= h($ativ['usuario'] ?: 'Sistema') ?></span>
+                                    <span style="font-weight:600; color:#475569;"><?= h($ativ['usuario'] ?: 'Sistema') ?></span>
                                     <span>·</span>
                                     <span><?= date('d/m H:i', strtotime($ativ['criado_em'])) ?></span>
                                 </div>
@@ -1086,7 +1099,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     <?php endforeach; ?>
                     </div>
                     <div style="padding:10px 14px 14px; text-align:center; border-top:1px solid rgba(255,255,255,0.05);">
-                        <a href="<?= APP_URL ?>auditoria" style="font-size:0.82rem; color:var(--cor-destaque, #56e0ad); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                        <a href="<?= APP_URL ?>auditoria" style="font-size:0.82rem; color:#047857; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
                             <span>Ver todas as movimentações e auditoria</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </a>
@@ -1109,7 +1122,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                     Os arquivos serão enviados diretamente para a mesa técnica do Analista Naval (Pranchas Recebidas do Armador).
                 </small>
             </div>
-            <button type="button" onclick="fecharModalAnexoSecretaria()" style="background:transparent; border:none; color:#64748b; font-size:1.4rem; cursor:pointer;" title="Fechar">&times;</button>
+            <button type="button" onclick="fecharModalAnexoSecretaria()" style="background:transparent; border:none; color:#64748b; font-size:1.4rem; cursor:pointer; padding:4px 8px;" title="Fechar">&times;</button>
         </div>
         
         <form method="post" action="<?= APP_URL ?>analises-planos/actions" enctype="multipart/form-data" style="padding: 24px; background:#fff;" onsubmit="return validarEnvioAnexoSecretaria(this);">
@@ -1225,7 +1238,7 @@ function obterIconeArquivoSecretaria(nome) {
         case 'pdf':
             return {
                 icon: 'fa-solid fa-file-pdf',
-                color: '#dc2626',
+                color: '#b91c1c',
                 bg: '#fef2f2',
                 border: '#fecaca',
                 label: 'PDF'
@@ -1234,7 +1247,7 @@ function obterIconeArquivoSecretaria(nome) {
         case 'dxf':
             return {
                 icon: 'fa-solid fa-compass-drafting',
-                color: '#0284c7',
+                color: '#0369a1',
                 bg: '#f0f9ff',
                 border: '#bae6fd',
                 label: ext.toUpperCase()
@@ -1253,7 +1266,7 @@ function obterIconeArquivoSecretaria(nome) {
         case 'csv':
             return {
                 icon: 'fa-solid fa-file-excel',
-                color: '#16a34a',
+                color: '#15803d',
                 bg: '#f0fdf4',
                 border: '#bbf7d0',
                 label: 'EXCEL'
@@ -1263,7 +1276,7 @@ function obterIconeArquivoSecretaria(nome) {
         case '7z':
             return {
                 icon: 'fa-solid fa-file-zipper',
-                color: '#d97706',
+                color: '#b45309',
                 bg: '#fffbeb',
                 border: '#fde68a',
                 label: 'COMPACTADO'
@@ -1307,7 +1320,7 @@ function aoSelecionarArquivosSecretaria(input) {
     // Cabeçalho da listagem em alto contraste
     html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">';
     html += '  <div style="font-size:0.86rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">';
-    html += '    <i class="fa-solid fa-circle-check" style="color:#10b981;"></i>';
+    html += '    <i class="fa-solid fa-circle-check" style="color:#047857;"></i>';
     html += '    <span>' + input.files.length + ' arquivo' + (input.files.length > 1 ? 's prontos' : ' pronto') + ' para envio</span>';
     html += '  </div>';
     html += '  <span style="font-size:0.75rem; font-weight:600; color:#475569; background:#e2e8f0; padding:2px 8px; border-radius:12px;">';
@@ -1343,7 +1356,7 @@ function aoSelecionarArquivosSecretaria(input) {
         html += '  </div>';
 
         // Direita: Botão de remoção individual
-        html += '  <button type="button" onclick="removerArquivoSecretaria(' + i + ')" title="Remover este arquivo" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#94a3b8; cursor:pointer; flex-shrink:0; transition:all 0.15s;" onmouseover="this.style.color=\'#ef4444\'; this.style.borderColor=\'#fca5a5\'; this.style.background=\'#fef2f2\';" onmouseout="this.style.color=\'#94a3b8\'; this.style.borderColor=\'#e2e8f0\'; this.style.background=\'#f8fafc\';">';
+        html += '  <button type="button" onclick="removerArquivoSecretaria(' + i + ')" title="Remover este arquivo" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#64748b; cursor:pointer; flex-shrink:0; transition:all 0.15s;" onmouseover="this.style.color=\'#dc2626\'; this.style.borderColor=\'#fca5a5\'; this.style.background=\'#fef2f2\';" onmouseout="this.style.color=\'#64748b\'; this.style.borderColor=\'#e2e8f0\'; this.style.background=\'#f8fafc\';">';
         html += '    <i class="fa-solid fa-xmark"></i>';
         html += '  </button>';
 

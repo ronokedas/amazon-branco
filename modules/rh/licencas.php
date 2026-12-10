@@ -223,7 +223,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
         <div class="card-body" style="padding:0;">
             <?php if (empty($licencasFiltradas)): ?>
                 <div style="padding:32px;text-align:center;color:#475569;">
-                    <i class="fa-regular fa-folder-open" style="font-size:2rem;margin-bottom:8px;display:block;color:#94a3b8;"></i>
+                    <i class="fa-regular fa-folder-open" style="font-size:2rem;margin-bottom:8px;display:block;color:#64748b;"></i>
                     Nenhuma licença encontrada para os filtros selecionados.
                 </div>
             <?php else: ?>

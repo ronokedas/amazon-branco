@@ -452,7 +452,7 @@ $formValores = $msg['valores'] ?? ($_SESSION['mensagem']['valores'] ?? []);
                         <i class="fa-solid fa-calculator"></i> NAR: <?= h($narProc['numero']) ?>
                     </a>
                 <?php else: ?>
-                    <a class="btn btn-outline-light" href="<?= APP_URL ?>documentacao/nar/form?analise_id=<?= urlencode($a['id']) ?>&embarcacao_id=<?= urlencode($a['embarcacao_id']) ?>" title="Emitir Notas de Arqueação (AM-NAR)">
+                    <a class="btn btn-secondary" href="<?= APP_URL ?>documentacao/nar/form?analise_id=<?= urlencode($a['id']) ?>&embarcacao_id=<?= urlencode($a['embarcacao_id']) ?>" title="Emitir Notas de Arqueação (AM-NAR)">
                         <i class="fa-solid fa-calculator"></i> + Emitir NAR
                     </a>
                 <?php endif; ?>

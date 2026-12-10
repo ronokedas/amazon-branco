@@ -310,7 +310,7 @@ $statusMap = [
                 <div class="normas-links">
                     <?php if (podeAcessar('doc_nar')): ?>
                         <a href="<?= APP_URL ?>documentacao/nar" class="norma-link-item">
-                            <i class="fa-solid fa-ruler-combined" style="color: #56e0ad;"></i>
+                            <i class="fa-solid fa-ruler-combined" style="color: #047857;"></i>
                             <div>
                                 <strong>Notas de Arqueação (AM-NAR)</strong>
                                 <small>Cálculos e notas de arqueação técnica</small>
@@ -330,7 +330,7 @@ $statusMap = [
                     <?php endif; ?>
                     <?php if (podeAcessar('doc_lp')): ?>
                         <a href="<?= APP_URL ?>documentacao/lp" class="norma-link-item">
-                            <i class="fa-solid fa-file-lines" style="color: #fbbf24;"></i>
+                            <i class="fa-solid fa-file-lines" style="color: #b45309;"></i>
                             <div>
                                 <strong>Licença Provisória (LP)</strong>
                                 <small>Emissão de licenças provisórias</small>
@@ -340,7 +340,7 @@ $statusMap = [
                     <?php endif; ?>
                     <?php if (podeAcessar('configuracoes_normam202') || podeAcessar('analise_planos')): ?>
                         <a href="<?= APP_URL ?>analises-planos/referencias" class="norma-link-item">
-                            <i class="fa-solid fa-book-bookmark" style="color: #c084fc;"></i>
+                            <i class="fa-solid fa-book-bookmark" style="color: #7e22ce;"></i>
                             <div>
                                 <strong>Banco de Requisitos NORMAM</strong>
                                 <small>Consulta rápida à NORMAM-202, 211 e 212</small>
@@ -436,7 +436,7 @@ $statusMap = [
     font-size: 1.3rem;
     flex-shrink: 0;
 }
-.plano-urgente-card.is-hoje .plano-urgente-icon { background: #fef3c7; color: #d97706; }
+.plano-urgente-card.is-hoje .plano-urgente-icon { background: #fef3c7; color: #b45309; }
 .plano-urgente-card.is-vencido .plano-urgente-icon { background: #fee2e2; color: #dc2626; }
 .plano-urgente-content {
     flex: 1;
@@ -489,11 +489,11 @@ $statusMap = [
     flex-shrink: 0;
 }
 .metric-card--primary .metric-card__icon { background: #e0f2fe; color: #0284c7; }
-.metric-card--warning .metric-card__icon { background: #fef3c7; color: #d97706; }
+.metric-card--warning .metric-card__icon { background: #fef3c7; color: #b45309; }
 .metric-card--danger .metric-card__icon { background: #fee2e2; color: #dc2626; }
 .metric-card--amber .metric-card__icon { background: #fdf4ff; color: #a855f7; }
-.metric-card--success .metric-card__icon { background: #dcfce7; color: #16a34a; }
-.metric-card--muted .metric-card__icon { background: #f1f5f9; color: #94a3b8; }
+.metric-card--success .metric-card__icon { background: #dcfce7; color: #15803d; }
+.metric-card--muted .metric-card__icon { background: #f1f5f9; color: #64748b; }
 
 .metric-card__data {
     display: flex;
@@ -513,7 +513,7 @@ $statusMap = [
 }
 .metric-card__data small {
     font-size: 0.72rem;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 /* Grade Principal */
@@ -672,7 +672,7 @@ td:last-child .btn-analisar:hover,
     color: #334155;
 }
 .prazo-badge.is-atrasado { color: #dc2626; font-weight: 700; }
-.prazo-badge.is-hoje { color: #d97706; font-weight: 700; }
+.prazo-badge.is-hoje { color: #b45309; font-weight: 700; }
 .badge-exigencias-alerta {
     display: inline-flex;
     align-items: center;
@@ -733,7 +733,7 @@ td:last-child .btn-analisar:hover,
 }
 .parecer-item__info small {
     font-size: 0.72rem;
-    color: #94a3b8;
+    color: #64748b;
 }
 .parecer-item__actions {
     display: flex;
@@ -779,7 +779,7 @@ td:last-child .btn-analisar:hover,
 }
 .norma-link-item > i:last-child {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 .analista-empty-state {

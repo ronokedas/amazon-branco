@@ -710,25 +710,24 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     height: 38px;
     display: inline-grid;
     place-items: center;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
-    color: #fff;
+    color: #0f172a;
     text-decoration: none;
     cursor: pointer;
     flex: 0 0 auto;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 8px 16px rgba(0,0,0,0.10);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
     transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s, background 0.16s, color 0.16s;
 }
 .proposal-action:hover {
     transform: translateY(-1px);
-    color: #fff;
 }
-.proposal-action-view { background: rgba(148,163,184,0.18); color: #e2e8f0; border-color: rgba(148,163,184,0.28); }
-.proposal-action-edit { background: rgba(16,185,129,0.22); color: #d1fae5; border-color: rgba(52,211,153,0.45); }
-.proposal-action-pdf { background: linear-gradient(135deg, rgba(239,68,68,0.28), rgba(127,29,29,0.34)); border-color: rgba(248,113,113,0.50); color: #ffe4e4; }
-.proposal-action-email { background: linear-gradient(135deg, rgba(59,130,246,0.28), rgba(30,64,175,0.34)); border-color: rgba(96,165,250,0.50); color: #e0efff; }
-.proposal-action-sign { background: linear-gradient(135deg, rgba(34,197,94,0.24), rgba(14,116,144,0.24)); border-color: rgba(125,211,252,0.48); color: #d7fbff; box-shadow: 0 10px 24px rgba(59,130,246,0.14); }
-.proposal-action-approve { background: linear-gradient(135deg, #22c55e, #56e0ad); border-color: rgba(86,224,173,0.64); color: #042014; box-shadow: 0 10px 24px rgba(34,197,94,0.22); }
+.proposal-action-view { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
+.proposal-action-edit { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.proposal-action-pdf { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.proposal-action-email { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+.proposal-action-sign { background: #cffafe; color: #0e7490; border-color: #67e8f9; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+.proposal-action-approve { background: #15803d; color: #fff; border-color: #15803d; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
 .proposal-action:hover.proposal-action-view,
 .proposal-action:hover.proposal-action-edit,
 .proposal-action:hover.proposal-action-pdf,

@@ -173,7 +173,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
         </div>
 
         <div class="kpi-card" style="background: var(--cor-card-bg, #fff); border: 1px solid var(--cor-borda); border-radius: 8px; padding: 16px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
-            <div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(23, 162, 184, 0.1); color: #17a2b8; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+            <div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(23, 162, 184, 0.1); color: #0e7490; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
                 <i class="fas fa-id-card"></i>
             </div>
             <div>
@@ -193,7 +193,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
         </div>
 
         <div class="kpi-card" style="background: var(--cor-card-bg, #fff); border: 1px solid var(--cor-borda); border-radius: 8px; padding: 16px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
-            <div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(40, 167, 69, 0.1); color: #28a745; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+            <div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(40, 167, 69, 0.1); color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
                 <i class="fas fa-ship"></i>
             </div>
             <div>
@@ -252,7 +252,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                        class="form-control"
                        style="padding-left: 38px; padding-right: <?php echo !empty($busca) ? '38px' : '12px'; ?>; height: 40px; border-radius: 6px;"
                        onkeyup="filtrarTabelaClientesInstantaneo()">
-                <i class="fas fa-search" style="position: absolute; left: 13px; top: 12px; color: #94a3b8; font-size: 0.95rem;"></i>
+                <i class="fas fa-search" style="position: absolute; left: 13px; top: 12px; color: #64748b; font-size: 0.95rem;"></i>
                 <?php if (!empty($busca)): ?>
                     <a href="<?php echo h(clienteUrl(['busca' => '', 'pagina' => 1])); ?>" 
                        style="position: absolute; right: 12px; top: 11px; color: #ef4444; font-size: 1.1rem; text-decoration: none;" 
@@ -401,7 +401,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                             <?php if ($perfilFiltro === 'despachante'): ?>
                                 <td>
                                     <?php if (!empty($c['tipos_atendidos'])): ?>
-                                        <small style="color: var(--cor-primaria); font-weight: 500;">
+                                        <small style="color: var(--cor-primaria, #1e4d3f); font-weight: 500;">
                                             <?php echo h($c['tipos_atendidos']); ?>
                                         </small>
                                     <?php else: ?>
@@ -429,13 +429,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                                         <a href="<?php echo h($linkWhats); ?>" 
                                            target="_blank" 
                                            rel="noopener noreferrer" 
-                                           class="btn btn-whatsapp btn-sm" 
+                                           class="btn btn-whatsapp btn-sm" aria-label="Conversar via WhatsApp" 
                                            title="Conversar via WhatsApp com <?php echo h($c['nome']); ?> (<?php echo h($c['telefone']); ?>)">
                                             <i class="fab fa-whatsapp"></i>
                                         </a>
                                     <?php else: ?>
                                         <button type="button" 
-                                                class="btn btn-whatsapp btn-sm disabled" 
+                                                class="btn btn-whatsapp btn-sm disabled" aria-label="WhatsApp indisponivel" 
                                                 title="Telefone não informado ou inválido para WhatsApp" 
                                                 disabled>
                                             <i class="fab fa-whatsapp"></i>
@@ -444,21 +444,21 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
                                     <!-- BOTÃO GERAR PROPOSTA -->
                                     <a href="<?php echo APP_URL; ?>comercial/nova?cliente_id=<?php echo urlencode($c['id']); ?>" 
-                                       class="btn btn-outline-primary btn-sm" 
+                                       class="btn btn-outline-primary btn-sm" aria-label="Criar proposta para este cliente" 
                                        title="Criar proposta para este cliente">
                                         <i class="fas fa-file-invoice-dollar"></i>
                                     </a>
 
                                     <!-- BOTÃO EDITAR -->
                                     <a href="<?php echo APP_URL; ?>clientes/form?id=<?php echo urlencode($c['id']); ?>" 
-                                       class="btn btn-secondary btn-sm" 
+                                       class="btn btn-secondary btn-sm" aria-label="Editar cliente" 
                                        title="Editar dados cadastrais e vínculos">
                                         <i class="fas fa-edit"></i>
                                     </a>
 
                                     <!-- BOTÃO INATIVAR -->
                                     <a href="<?php echo APP_URL; ?>clientes/actions?action=desativar&id=<?php echo urlencode($c['id']); ?>" 
-                                       class="btn btn-danger btn-sm" 
+                                       class="btn btn-danger btn-sm" aria-label="Desativar cliente" 
                                        title="Desativar cadastro"
                                        onclick="return confirm('Tem certeza que deseja inativar este cadastro? Os vínculos de embarcações serão preservados no histórico.')">
                                         <i class="fas fa-ban"></i>
@@ -610,8 +610,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
 /* Estilo dedicado para o Botão do WhatsApp */
 .btn-whatsapp {
-    background-color: #25d366 !important;
-    border-color: #25d366 !important;
+    background-color: #128c7e !important;
+    border-color: #128c7e !important;
     color: #ffffff !important;
     width: 32px !important;
     height: 32px !important;
@@ -625,8 +625,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     box-shadow: 0 2px 4px rgba(37, 211, 102, 0.2) !important;
 }
 .btn-whatsapp:hover:not(.disabled) {
-    background-color: #1ebc59 !important;
-    border-color: #1ebc59 !important;
+    background-color: #0e6e62 !important;
+    border-color: #0e6e62 !important;
     color: #ffffff !important;
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4) !important;
@@ -653,7 +653,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     transition: color 0.15s ease;
 }
 .link-whats i {
-    color: #25d366;
+    color: #128c7e;
     font-size: 1.05rem;
 }
 .link-whats:hover {
@@ -715,7 +715,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     justify-content: center;
     min-width: 28px;
     height: 34px;
-    color: #94a3b8;
+    color: #64748b;
     font-size: 0.9rem;
 }
 

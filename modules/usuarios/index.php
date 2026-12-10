@@ -143,6 +143,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
             cursor: not-allowed;
             background: #f8fafc;
         }
+        /* hscroll-D (2026-12-10): a tabela tem 1089px e o container 991px em 1366 — a coluna
+           AÇÕES era cortada 105px. O e-mail quebra (antes nowrap, 257px) e o padding lateral
+           cai de 16px para 12px; a tabela passa a caber (984px) sem rolagem interna.
+           Não usar .table-sticky-actions aqui: com a tabela mais larga que o container, a
+           coluna fixa cobre a coluna CRIADO EM. */
+        #tabelaUsuarios th, #tabelaUsuarios td { padding-left: 12px; padding-right: 12px; }
+        #tabelaUsuarios td:nth-child(2), #tabelaUsuarios th:nth-child(2) { overflow-wrap: anywhere; min-width: 150px; }
     </style>
 
     <div class="tabela-container">
@@ -323,13 +330,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         if ($janelaInicio > 1) {
                             echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($usuarioUrl(['pagina' => 1])) . '">1</a></li>';
                             if ($janelaInicio > 2) {
-                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #94a3b8;">...</li>';
+                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #64748b;">...</li>';
                             }
                         }
 
                         for ($p = $janelaInicio; $p <= $janelaFim; $p++) {
                             if ($p === $paginaAtual) {
-                                echo '<li class="paginacao-item active"><span class="paginacao-link active-link" style="background: var(--cor-primaria, #0d9488); color: #ffffff; border-color: var(--cor-primaria, #0d9488); font-weight: 700;">' . $p . '</span></li>';
+                                echo '<li class="paginacao-item active"><span class="paginacao-link active-link" style="background: #0f766e; color: #ffffff; border-color: #0f766e; font-weight: 700;">' . $p . '</span></li>';
                             } else {
                                 echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($usuarioUrl(['pagina' => $p])) . '">' . $p . '</a></li>';
                             }
@@ -337,7 +344,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
                         if ($janelaFim < $totalPaginas) {
                             if ($janelaFim < $totalPaginas - 1) {
-                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #94a3b8;">...</li>';
+                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #64748b;">...</li>';
                             }
                             echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($usuarioUrl(['pagina' => $totalPaginas])) . '">' . $totalPaginas . '</a></li>';
                         }

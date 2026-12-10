@@ -193,6 +193,14 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 ?>
 
 <div class="conteudo-principal">
+    <!-- hscroll-D (2026-12-10): o cabeçalho do card é .card-header{display:flex} e a linha
+         interna usa .flex-wrap (classe utilitária inexistente no CSS) — sem wrap real, o
+         min-content da linha (~1040px) transbordava o card em 1366 e o botão
+         "Selecionar Opções" era cortado pelo overflow:hidden do card. -->
+    <style>
+    .funcionario-header > .d-flex { flex-wrap: wrap; min-width: 0; }
+    .funcionario-header > .d-flex > .d-flex { flex-wrap: wrap; min-width: 0; }
+    </style>
     <div class="welcome-section" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div>
             <h1 style="margin: 0 0 6px;"><i class="fas fa-shield-halved text-accent"></i> Permissões de Acesso por Usuário</h1>

@@ -175,6 +175,10 @@ require __DIR__ . '/../../includes/header.php';
 require __DIR__ . '/../../includes/sidebar.php';
 ?>
 <style>
+/* Abas sem corte: quebram em 2 linhas em vez de exigir rolagem lateral
+   (a barra .prot-tabs-bar vem de style.css com overflow-x: auto). */
+.prot-tabs-bar { flex-wrap: wrap; overflow-x: visible; }
+
 /* Ações da Tabela de Protocolos */
 .prot-table-actions {
     display: inline-flex !important;
@@ -372,7 +376,7 @@ require __DIR__ . '/../../includes/sidebar.php';
                     </span>
                     <strong class="text-white" style="font-size: 0.95rem;">Como protocolar documentos e enviar à Capitania sem complicações</strong>
                 </div>
-                <a href="<?= APP_URL ?>protocolos/manual" class="btn btn-xs btn-outline-light py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size: 0.82rem; font-weight: 600; border-color: rgba(255,255,255,0.3);">
+                <a href="<?= APP_URL ?>protocolos/manual" class="btn btn-xs btn-secondary py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size: 0.82rem; font-weight: 600;">
                     <i class="fa-solid fa-graduation-cap text-accent"></i> Abrir Manual Passo a Passo Ilustrado <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>

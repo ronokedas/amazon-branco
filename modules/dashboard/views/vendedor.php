@@ -446,11 +446,11 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
                 <?php 
                 $maxFunil = max(array_values($funil) ?: [1]);
                 $estagios = [
-                    'rascunho'                => ['label' => 'Rascunhos', 'cor' => '#94a3b8', 'icon' => 'fa-pencil'],
+                    'rascunho'                => ['label' => 'Rascunhos', 'cor' => '#64748b', 'icon' => 'fa-pencil'],
                     'enviada'                 => ['label' => 'Enviadas ao Cliente', 'cor' => '#3b82f6', 'icon' => 'fa-paper-plane'],
-                    'assinada'                => ['label' => 'Assinadas / Fechadas', 'cor' => '#10b981', 'icon' => 'fa-file-signature'],
+                    'assinada'                => ['label' => 'Assinadas / Fechadas', 'cor' => '#047857', 'icon' => 'fa-file-signature'],
                     'recusada'                => ['label' => 'Recusadas', 'cor' => '#ef4444', 'icon' => 'fa-circle-xmark'],
-                    'aguardando_agendamento'  => ['label' => 'Aguardando Agendamento', 'cor' => '#f59e0b', 'icon' => 'fa-clock-rotate-left'],
+                    'aguardando_agendamento'  => ['label' => 'Aguardando Agendamento', 'cor' => '#b45309', 'icon' => 'fa-clock-rotate-left'],
                 ];
                 foreach ($estagios as $chave => $cfg): 
                     $qtd = (int)($funil[$chave] ?? 0);
@@ -721,8 +721,8 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
 }
 
 .btn-vendedor-outline:hover {
-    border-color: #059669 !important;
-    color: #059669 !important;
+    border-color: #047857 !important;
+    color: #047857 !important;
     background: rgba(5, 150, 105, 0.05) !important;
 }
 
@@ -770,7 +770,7 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     height: 38px;
     border-radius: 8px;
     background: rgba(16, 185, 129, 0.12);
-    color: #10b981;
+    color: #047857;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -834,7 +834,7 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     justify-content: center;
     font-size: 0.85rem;
     font-weight: 800;
-    color: #3b82f6;
+    color: #1d4ed8;
     flex-shrink: 0;
 }
 
@@ -900,13 +900,13 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     font-size: 1rem;
 }
 
-.vendedor-kpi-card.is-blue .kpi-icon { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
-.vendedor-kpi-card.is-green .kpi-icon { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.vendedor-kpi-card.is-amber .kpi-icon { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
-.vendedor-kpi-card.is-cyan .kpi-icon { background: rgba(6, 182, 212, 0.12); color: #06b6d4; }
-.vendedor-kpi-card.is-orange .kpi-icon { background: rgba(249, 115, 22, 0.12); color: #f97316; }
-.vendedor-kpi-card.is-emerald .kpi-icon { background: rgba(5, 150, 105, 0.12); color: #059669; }
-.vendedor-kpi-card.is-gray .kpi-icon { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+.vendedor-kpi-card.is-blue .kpi-icon { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+.vendedor-kpi-card.is-green .kpi-icon { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.vendedor-kpi-card.is-amber .kpi-icon { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+.vendedor-kpi-card.is-cyan .kpi-icon { background: rgba(6, 182, 212, 0.12); color: #0e7490; }
+.vendedor-kpi-card.is-orange .kpi-icon { background: rgba(249, 115, 22, 0.12); color: #c2410c; }
+.vendedor-kpi-card.is-emerald .kpi-icon { background: rgba(5, 150, 105, 0.12); color: #047857; }
+.vendedor-kpi-card.is-gray .kpi-icon { background: rgba(148, 163, 184, 0.12); color: #64748b; }
 
 .vendedor-kpi-card.has-alert {
     border-color: #f59e0b;
@@ -961,7 +961,7 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #f59e0b;
+    background: #b45309;
     color: #ffffff;
     font-size: 0.72rem;
     font-weight: 700;
@@ -1065,18 +1065,26 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     font-size: 0.85rem;
 }
 
+/* Frente B: nas colunas duplas o painel tem ~830px a 1920px, menos que o
+   min-width: 860px global (.erp-table-scroll). Sem esta excecao local a
+   tabela estourava o painel e a ultima coluna ficava cortada. Seletor
+   mais especifico que o global, por isso vence o !important dele. */
+.dash-vendedor-two-cols .erp-table-scroll > table.table-vendedor {
+    min-width: 0 !important;
+}
+
 .table-vendedor th {
     background: var(--bg-surface-secondary, #f8fafc);
     color: var(--cor-texto-secundario, #64748b);
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
-    padding: 10px 18px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--border, #e2e8f0);
 }
 
 .table-vendedor td {
-    padding: 12px 18px;
+    padding: 12px 12px;
     border-bottom: 1px solid var(--border, #f1f5f9);
     color: var(--cor-texto, #334155);
     vertical-align: middle;
@@ -1099,8 +1107,8 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
 }
 
 .btn-whats-mini {
-    background: #25d366 !important;
-    border: 1px solid #25d366 !important;
+    background: #128c7e !important;
+    border: 1px solid #128c7e !important;
     color: #ffffff !important;
     width: 30px;
     height: 30px;
@@ -1114,7 +1122,7 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
 }
 
 .btn-whats-mini:hover {
-    background: #1ebc59 !important;
+    background: #0e6e62 !important;
     transform: translateY(-1px);
     box-shadow: 0 3px 8px rgba(37, 211, 102, 0.35);
 }
@@ -1178,7 +1186,7 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
 
 .agendamento-date-badge.is-today {
     background: #fee2e2;
-    color: #dc2626;
+    color: #b91c1c;
     border: 1px solid #fca5a5;
 }
 
@@ -1264,6 +1272,18 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
     flex: 1;
 }
 
+/* Frente B: o nome + badge formam uma linha flex sem quebra; sem isto o
+   nome estourava a caixa e invadia a area dos botoes do card. A linha
+   quebra (nome em cima, badge embaixo) para o nome continuar legivel. */
+.cliente-quick-card__info .d-flex {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.cliente-quick-card__info strong {
+    min-width: 0;
+}
+
 .cliente-quick-card__actions {
     display: flex;
     align-items: center;
@@ -1302,11 +1322,21 @@ $linkWhatsHelper = function(?string $telefone, string $mensagem): ?string {
 }
 
 /* Cores de apoio */
-.text-cyan { color: #06b6d4 !important; }
-.text-emerald { color: #059669 !important; }
-.text-blue { color: #3b82f6 !important; }
+.text-cyan { color: #0e7490 !important; }
+.text-emerald { color: #047857 !important; }
+.text-blue { color: #1d4ed8 !important; }
 
 /* Responsividade */
+/* Frente B (rolagem horizontal): os paineis duplos tem ~520px a 1366px e
+   ~830px a 1920px, e o padrao global impoe min-width: 860px as tabelas
+   (.erp-table-scroll, erp-v2.css); sem empilhar, a ultima coluna (Acoes /
+   PIX) so aparecia arrastando a tabela para o lado. */
+@media (max-width: 1400px) {
+    .dash-vendedor-two-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 1024px) {
     .meta-inner-grid {
         grid-template-columns: 1fr;

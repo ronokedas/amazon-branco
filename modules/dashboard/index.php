@@ -23,7 +23,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     <?php endif; ?>
     <?php require __DIR__ . '/views/' . ($viewMap[$cargo] ?? 'admin.php'); ?>
     <footer class="role-dashboard__footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <span>
+        <span style="color: #63756f;">
             Dados atualizados em <?= date('d/m/Y H:i', $dashboard['_cache']['cached_at'] ?? time()) ?>
             <?php if (!empty($dashboard['_cache']['cached'])): ?>
                 <small class="text-muted" style="margin-left: 6px;">(em cache <?= ($dashboard['_cache']['age'] ?? 0) ?>s)</small>

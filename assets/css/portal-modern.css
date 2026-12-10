@@ -612,15 +612,15 @@
   font-size: 12px;
   font-weight: 700;
   border-radius: 6px;
-  border: 1px solid #08a774;
-  color: #08a774;
+  border: 1px solid #087b5c;
+  color: #087b5c;
   background: #fff;
   text-decoration: none;
   transition: all 0.15s ease;
 }
 .portal-btn-pdf:hover {
   color: #fff !important;
-  background: #08a774 !important;
+  background: #087b5c !important;
   box-shadow: 0 2px 8px rgba(8, 167, 116, 0.3);
 }
 .portal-table-actions {
@@ -941,11 +941,11 @@
 }
 .portal-body .btn-primary {
   color: #fff !important;
-  border-color: var(--p-green) !important;
-  background: var(--p-green) !important;
+  border-color: var(--p-green-dark) !important;
+  background: var(--p-green-dark) !important;
 }
 .portal-body .btn-primary:hover {
-  background: var(--p-green-dark) !important;
+  background: #035740 !important;
 }
 .portal-body .btn-secondary {
   color: var(--p-green-dark) !important;

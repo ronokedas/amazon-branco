@@ -334,17 +334,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
             background: #0369a1;
             color: #fff;
         }
-        .btn-primary:hover { background: #0284c7; }
+        .btn-primary:hover { background: #0277bd; }
         .btn-secondary {
             background: #e0e0e0;
             color: #333;
         }
         .btn-secondary:hover { background: #d0d0d0; }
         .btn-success {
-            background: #4caf50;
+            background: #2e7d32;
             color: #fff;
         }
-        .btn-success:hover { background: #388e3c; }
+        .btn-success:hover { background: #1b5e20; }
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -359,7 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
             margin-top: 20px;
         }
         .msg-sucesso h2 { color: #2e7d32; }
-        .msg-sucesso .check { font-size: 3rem; color: #4caf50; }
+        .msg-sucesso .check { font-size: 3rem; color: #2e7d32; }
         .msg-erro {
             display: none;
             background: #ffebee;

@@ -489,11 +489,133 @@ body { min-width: 320px; }
 .sidebar .nav-item:visited,
 .sidebar .nav-item .nav-text { color: rgba(235, 249, 244, .78) !important; }
 .sidebar .nav-item i { color: rgba(199, 244, 231, .78) !important; }
-.sidebar .nav-item:hover,
+.sidebar .nav-item:hover { color: #fff !important; }
+.sidebar .nav-item:hover i { color: #56e0ad !important; }
+/* Item ativo: fundo claramente mais claro que o menu (#052f27).
+   Medido: #0d7d6b vs fundo do menu = 2,89:1; texto branco 5,04:1;
+   icone #56e0ad 3,04:1 (WCAG AA). Antes o fundo ativo era um
+   gradiente rgba(86,224,173,.20) que media so 1,61:1 — quase
+   indistinguivel do fundo e do hover. */
 .sidebar .nav-item.active,
-.sidebar .nav-item.active .nav-text { color: #fff !important; }
-.sidebar .nav-item:hover i,
+.sidebar .nav-item.active .nav-text { color: #fff !important; font-weight: 700; }
+.sidebar .nav-item.active {
+    background: #0d7d6b !important;
+    border-color: rgba(86, 224, 173, 0.45) !important;
+    box-shadow: inset 3px 0 0 #56e0ad !important;
+}
 .sidebar .nav-item.active i { color: #56e0ad !important; }
+.sidebar .nav-subitem.active {
+    background: #0d7d6b !important;
+    border-color: rgba(86, 224, 173, 0.45) !important;
+    color: #fff !important;
+}
+/* Bolinha verde do item selecionado: removida. A bolinha era o
+   ::before de .nav-subitem (style.css:3400, verde solido no ativo em
+   3409-3411) e o ::after de .nav-item.active (style.css:1430, bolinha
+   de 6px a direita). No ativo ela ficava sobre a primeira letra
+   (ex.: o M de "Manual do Analista") e aparecia em toda aba
+   selecionada. O fundo claro #0d7d6b continua sendo o indicador de
+   ativo; a guia da esquerda do submenu continua marcando a hierarquia. */
+.sidebar .nav-subitem::before,
+.sidebar .nav-subitem.active::before { content: none; display: none; }
+.sidebar .nav-item.active::after,
+.sidebar.collapsed .nav-item.active::after { content: none; display: none; }
+/* Texto do grupo vazando para fora do card: "Equipe, Licencas &
+   Manuais" tem ~27 caracteres e nao cabia nos 220px de conteudo da
+   sidebar (240px - padding 10px x2) junto com icone (18px) + chevron,
+   porque .nav-item e .nav-text usam white-space: nowrap
+   (style.css:1390 e 1460). Causa corrigida no cabecalho do grupo:
+   o texto quebra em 2 linhas dentro do card, sem cortar nada. */
+.sidebar .nav-group > .nav-item { white-space: normal; }
+.sidebar .nav-group > .nav-item .nav-text {
+    white-space: normal;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.3;
+}
+.sidebar .nav-group > .nav-item .nav-chevron { flex-shrink: 0; }
+/* Seções recolhíveis do menu (acordeão, plano menu recolhível 2026-12-10):
+   só a seção da página atual fica aberta; as demais fecham. O servidor
+   marca a seção ativa com .open; o JS alterna no clique e lembra a
+   última seção aberta manualmente (localStorage, chave
+   erp_sidebar_section). Precedência ao carregar: seção ativa do servidor
+   vence; sem item ativo (ex.: Dashboard), abre a seção salva, se houver.
+   Paleta/ordem/nomes preservados; usa os tokens da .sidebar. */
+.sidebar .nav-section { margin-bottom: 2px; }
+.sidebar .nav-section-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 22px 12px 8px;
+    margin-top: 8px;
+    border: none;
+    border-top: 1px solid rgba(86, 224, 173, 0.12);
+    border-radius: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #56e0ad;
+    text-shadow: 0 0 12px rgba(86, 224, 173, 0.4);
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    user-select: none;
+}
+.sidebar .nav-section:first-of-type .nav-section-header {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 8px;
+}
+.sidebar .nav-section-header::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    background: #56e0ad;
+    box-shadow: 0 0 8px rgba(86, 224, 173, 0.75);
+    flex-shrink: 0;
+}
+.sidebar .nav-section-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* Título longo quebra em 2 linhas dentro do botão (mesma regra dos
+       itens): "ENGENHARIA & CAPITANIA" e "COMUNICAÇÃO & PORTAL" não
+       cabem em 1 linha junto com o chevron nos 240px da sidebar e
+       seriam cortados com reticências. */
+    white-space: normal;
+    line-height: 1.35;
+}
+.sidebar .nav-section-chevron {
+    font-size: 0.7rem;
+    color: rgba(86, 224, 173, 0.75);
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+}
+.sidebar .nav-section.open .nav-section-chevron { transform: rotate(180deg); }
+.sidebar .nav-section-header:hover {
+    color: #fff;
+    background: rgba(86, 224, 173, 0.06);
+}
+.sidebar .nav-section-header:hover .nav-section-chevron { color: #56e0ad; }
+.sidebar .nav-section-header:focus-visible {
+    outline: 2px solid #56e0ad;
+    outline-offset: -2px;
+}
+.sidebar .nav-section-body { display: none; }
+.sidebar .nav-section.open .nav-section-body { display: block; }
+/* Sidebar recolhida (só ícones): esconder só os cabeçalhos das seções.
+   Os corpos ficam visíveis como coluna de ícones: antes das seções
+   recolhíveis todos os itens apareciam como ícones no modo recolhido
+   (style.css:1536-1559 esconde o texto e centraliza o ícone, com
+   tooltip via data-label); esconder os corpos deixaria só Dashboard
+   e Sair no menu recolhido. */
+.sidebar.collapsed .nav-section-header { display: none; }
+.sidebar.collapsed .nav-section-body { display: block; }
 .sidebar .sidebar-logout,
 .sidebar .sidebar-logout:visited { color: rgba(235, 249, 244, .66) !important; }
 
@@ -501,7 +623,8 @@ body { min-width: 320px; }
 .page-content { background: var(--erp-canvas); }
 
 .page-content {
-    max-width: 1480px;
+    /* hscroll-central: largura total (antes max-width:1480px) */
+    max-width: none;
     padding: 28px 32px 40px;
 }
 
@@ -1399,13 +1522,13 @@ textarea:focus {
 .btn-success,
 .primary-button {
     color: #fff !important;
-    background: var(--erp-green-600) !important;
-    border-color: var(--erp-green-600) !important;
+    background: var(--erp-green-700) !important;
+    border-color: var(--erp-green-700) !important;
     box-shadow: 0 6px 18px rgba(11, 155, 112, .14);
 }
 .btn-primary:hover,
 .btn-success:hover,
-.primary-button:hover { background: var(--erp-green-700) !important; }
+.primary-button:hover { background: #066a4e !important; }
 .btn-secondary,
 .secondary-button {
     color: var(--erp-green-700) !important;
@@ -1413,7 +1536,7 @@ textarea:focus {
     border-color: #9bcdbb !important;
 }
 .btn-danger,
-.danger-button { color: #fff !important; background: var(--erp-danger) !important; border-color: var(--erp-danger) !important; }
+.danger-button { color: #fff !important; background: #b91c1c !important; border-color: #b91c1c !important; }
 .btn-warning { color: #734408 !important; background: var(--erp-warning-soft) !important; border-color: #ebc98f !important; }
 
 .btn-xs {
@@ -1450,8 +1573,8 @@ table .btn-sm:hover,
 table .btn-xs:hover,
 .action-buttons .btn:hover,
 .acoes .btn:hover {
-    background-color: #08a774 !important;
-    border-color: #08a774 !important;
+    background-color: #087b5c !important;
+    border-color: #087b5c !important;
     color: #ffffff !important;
     box-shadow: 0 4px 12px rgba(8, 167, 116, 0.22) !important;
 }
@@ -1460,7 +1583,7 @@ table .btn.btn-outline-primary,
 .btn-outline-primary {
     background: #f0fdf4 !important;
     border: 1px solid #08a774 !important;
-    color: #08a774 !important;
+    color: #087b5c !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
     text-decoration: none !important;
@@ -1468,8 +1591,8 @@ table .btn.btn-outline-primary,
 }
 table .btn.btn-outline-primary:hover,
 .btn-outline-primary:hover {
-    background: #08a774 !important;
-    border-color: #08a774 !important;
+    background: #087b5c !important;
+    border-color: #087b5c !important;
     color: #fff !important;
     box-shadow: 0 4px 12px rgba(8, 167, 116, 0.22) !important;
 }
@@ -1495,7 +1618,7 @@ table .btn.btn-outline-success,
 .btn-outline-success {
     background: #f0fdf4 !important;
     border: 1px solid #16a34a !important;
-    color: #16a34a !important;
+    color: #15803d !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
     text-decoration: none !important;
@@ -1503,8 +1626,8 @@ table .btn.btn-outline-success,
 }
 table .btn.btn-outline-success:hover,
 .btn-outline-success:hover {
-    background: #16a34a !important;
-    border-color: #16a34a !important;
+    background: #15803d !important;
+    border-color: #15803d !important;
     color: #fff !important;
 }
 
@@ -1512,7 +1635,7 @@ table .btn.btn-outline-danger,
 .btn-outline-danger {
     background: #fff5f5 !important;
     border: 1px solid #ef4444 !important;
-    color: #ef4444 !important;
+    color: #b91c1c !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
     text-decoration: none !important;
@@ -1520,22 +1643,22 @@ table .btn.btn-outline-danger,
 }
 table .btn.btn-outline-danger:hover,
 .btn-outline-danger:hover {
-    background: #ef4444 !important;
-    border-color: #ef4444 !important;
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
     color: #fff !important;
 }
 
 table .btn-primary,
 table .btn-primary:hover {
-    background-color: var(--erp-green-600) !important;
-    border-color: var(--erp-green-600) !important;
+    background-color: var(--erp-green-700) !important;
+    border-color: var(--erp-green-700) !important;
     color: #fff !important;
 }
 
 table .btn-danger,
 table .btn-danger:hover {
-    background-color: var(--erp-danger) !important;
-    border-color: var(--erp-danger) !important;
+    background-color: #b91c1c !important;
+    border-color: #b91c1c !important;
     color: #fff !important;
 }
 .table-responsive td:last-child .export-download-button {
@@ -1548,8 +1671,8 @@ table .btn-danger:hover {
 .page-actions .dashboard-action-proposal,
 .page-actions .btn-primary {
     color: #fff !important;
-    background: var(--erp-green-600) !important;
-    border-color: var(--erp-green-600) !important;
+    background: var(--erp-green-700) !important;
+    border-color: var(--erp-green-700) !important;
     box-shadow: 0 8px 22px rgba(11, 155, 112, .16) !important;
 }
 .page-actions .dashboard-action-proposal::after { display: none; }
@@ -1637,12 +1760,15 @@ table td strong { color: var(--erp-text) !important; }
 .status-badge,
 .status-label { border-radius: 7px !important; }
 .badge-success,
-.badge--aprovada { color: var(--erp-success) !important; background: #eaf8f2 !important; }
+.badge--aprovada { color: #166534 !important; background: #eaf8f2 !important; }
 .badge-warning,
 .badge--pendente { color: #9a5a0b !important; background: var(--erp-warning-soft) !important; }
 .badge-danger,
-.badge--reprovada { color: var(--erp-danger) !important; background: var(--erp-danger-soft) !important; }
-.badge-info { color: var(--erp-info) !important; background: var(--erp-info-soft) !important; }
+.badge--reprovada { color: #b91c1c !important; background: var(--erp-danger-soft) !important; }
+.badge-info { color: #0369a1 !important; background: var(--erp-info-soft) !important; }
+.badge-primary { color: #0369a1 !important; background: #e0f2fe !important; }
+.badge-secondary { color: #475569 !important; background: #f1f5f9 !important; }
+.badge-light { color: #475569 !important; background: #f1f5f9 !important; }
 
 .message,
 .smart-callout {
@@ -3331,8 +3457,8 @@ table td strong { color: var(--erp-text) !important; }
     font-size: 0.82rem;
     font-weight: 700;
     color: #ffffff !important;
-    background: linear-gradient(135deg, #10b981, #059669) !important;
-    border: 1px solid #059669 !important;
+    background: linear-gradient(135deg, #059669, #047857) !important;
+    border: 1px solid #047857 !important;
     border-radius: 6px;
     cursor: pointer;
     text-decoration: none;
@@ -3343,8 +3469,8 @@ table td strong { color: var(--erp-text) !important; }
 
 .btn-baixa-financeiro:hover,
 .btn-baixa-financeiro:focus-visible {
-    background: linear-gradient(135deg, #059669, #047857) !important;
-    border-color: #047857 !important;
+    background: linear-gradient(135deg, #047857, #065f46) !important;
+    border-color: #065f46 !important;
     color: #ffffff !important;
     transform: translateY(-1px);
     box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35);
@@ -3372,3 +3498,41 @@ table td strong { color: var(--erp-text) !important; }
     border-radius: 6px;
     white-space: nowrap;
 }
+
+/* ------------------------------------------------------------------
+   Utilitarios estilo Bootstrap usados pelos modulos (Documentos,
+   Protocolos, Analise de Planos, Certificados) mas sem definicao
+   no tema light. Sem !important: valem porque erp-v2.css carrega
+   depois de style.css e o bloco esta no fim do arquivo; dentro de
+   tabelas, primary/secondary/success/danger continuam com as regras
+   table .btn.btn-outline-* ja existentes. .btn-outline-primary,
+   .btn-outline-secondary, .btn-outline-success e .btn-outline-danger
+   NAO estao neste bloco: ja existem com !important em
+   erp-v2.css:1577-1640 (valores identicos); uma copia sem !important
+   aqui seria codigo morto. Contrastes WCAG AA 4.5:1 calculados;
+   branco so sobre fundo solido escuro. Tokens do projeto onde
+   passam: --erp-success (#14875f), --erp-info (#2879c8),
+   --erp-green-700 (#087b5c). Excecoes com minimo escurecimento:
+   #dc2626 no lugar de --erp-danger (#dc3f43, 4.34:1 com branco)
+   e #0369a1 no lugar de --erp-info como texto sobre #edf6ff
+   (4.13:1). Nao definir .text-white global: ha ocorrencias sobre
+   fundo claro (ex.: guia de Protocolos) que ficariam invisiveis.
+   ------------------------------------------------------------------ */
+.btn-outline-info { background: var(--erp-info-soft); border: 1px solid var(--erp-info); color: #0369a1; }
+.btn-outline-info:hover { background: var(--erp-info); border-color: var(--erp-info); color: #fff; }
+.btn-outline-warning { background: var(--erp-warning-soft); border: 1px solid #d9a441; color: #92400e; }
+.btn-outline-warning:hover { background: #92400e; border-color: #92400e; color: #fff; }
+
+/* Fundos semanticos solidos (badges/pilulas): a propria regra define a
+   cor do texto, sem depender de .text-white. */
+.bg-primary { background-color: var(--erp-info); color: #fff; }
+.bg-danger { background-color: #dc2626; color: #fff; }
+.bg-success { background-color: var(--erp-success); color: #fff; }
+.bg-secondary { background-color: #64748b; color: #fff; }
+.bg-dark { background-color: #1e293b; color: #fff; }
+.bg-warning { background-color: #f59e0b; color: #451a03; }
+.bg-primary-subtle { background-color: #dbeafe; }
+.bg-success-subtle { background-color: #dcfce7; }
+.text-primary { color: #1d4ed8; }
+.text-success { color: #166534; }
+.text-accent { color: var(--erp-green-700); }

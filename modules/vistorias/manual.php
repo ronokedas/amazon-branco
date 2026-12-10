@@ -80,6 +80,12 @@ require __DIR__ . '/../../includes/sidebar.php';
     transform: translateY(-2px);
 }
 
+/* hscroll-C: a classe utilitaria .flex-wrap nao existe no CSS do projeto
+   (.d-flex existe, .flex-wrap nao), entao as linhas marcadas com
+   d-flex flex-wrap nao quebravam e as ultimas pills do indice ficavam
+   cortadas a direita (1366px). Regra local desta pagina. */
+.d-flex.flex-wrap { flex-wrap: wrap; }
+
 /* Card de Passo (Step Card) */
 .step-card {
     background: #ffffff !important;

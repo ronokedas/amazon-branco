@@ -120,7 +120,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     gap: 10px;
 }
 .gap-header-left h2 i {
-    color: var(--erp-green-600);
+    color: var(--erp-green-700);
     font-size: 20px;
 }
 .gap-header-left p {
@@ -222,7 +222,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 }
 .gap-search-wrap input:focus {
     outline: none;
-    border-color: var(--erp-green-600);
+    border-color: var(--erp-green-700);
     box-shadow: 0 0 0 3px rgba(11, 155, 112, .12);
 }
 .gap-filters select {
@@ -242,7 +242,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     padding: 0 20px;
     border: none;
     border-radius: var(--radius-btn);
-    background: var(--erp-green-600);
+    background: var(--erp-green-700);
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -361,11 +361,11 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     letter-spacing: .02em;
 }
 .gap-badge i { font-size: 10px; }
-.gap-badge-proprietario { background: #edf6ff; color: #2879c8; }
+.gap-badge-proprietario { background: #edf6ff; color: #0369a1; }
 .gap-badge-despachante { background: #f3edff; color: #7c3aed; }
-.gap-badge-ativo { background: #e8f8f2; color: #14875f; }
-.gap-badge-bloqueado { background: #fff0f0; color: #dc3f43; }
-.gap-badge-nao-criado { background: #f5f5f5; color: #888; }
+.gap-badge-ativo { background: #e8f8f2; color: #166534; }
+.gap-badge-bloqueado { background: #fff0f0; color: #b91c1c; }
+.gap-badge-nao-criado { background: #f5f5f5; color: #475569; }
 .gap-badge-barcos {
     background: var(--erp-surface-subtle);
     color: var(--erp-text);
@@ -384,16 +384,16 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     border: 1px solid var(--erp-border);
     border-radius: 9px;
     background: var(--erp-surface);
-    color: var(--erp-green-600);
+    color: var(--erp-green-700);
     font-size: 15px;
     cursor: pointer;
     text-decoration: none;
     transition: all .2s;
 }
 .gap-btn-manage:hover {
-    background: var(--erp-green-600);
+    background: var(--erp-green-700);
     color: #fff;
-    border-color: var(--erp-green-600);
+    border-color: var(--erp-green-700);
     box-shadow: 0 2px 8px rgba(11, 155, 112, .2);
 }
 .gap-btn-toggle {
@@ -466,8 +466,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     transition: all .15s;
 }
 .gap-pagination-controls a:hover {
-    border-color: var(--erp-green-600);
-    color: var(--erp-green-600);
+    border-color: var(--erp-green-700);
+    color: var(--erp-green-700);
 }
 .gap-pagination-controls strong {
     font-size: 13px;
@@ -601,8 +601,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     font-size: 13.5px;
 }
 .gap-status-label.ativo { color: #14875f; }
-.gap-status-label.bloqueado { color: #dc3f43; }
-.gap-status-label.nao-criado { color: #888; }
+.gap-status-label.bloqueado { color: #b91c1c; }
+.gap-status-label.nao-criado { color: #64748b; }
 
 .gap-status-panel .gap-status-btn {
     padding: 7px 16px;
@@ -617,7 +617,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     transition: opacity .15s, box-shadow .15s;
 }
 .gap-status-panel .gap-status-btn:hover { opacity: .88; }
-.gap-status-btn.danger { background: #dc3f43; color: #fff; }
+.gap-status-btn.danger { background: #b91c1c; color: #fff; }
 .gap-status-btn.success { background: #14875f; color: #fff; }
 
 /* Boats section */
@@ -647,7 +647,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     border: 1px solid var(--erp-border);
     color: var(--erp-text);
 }
-.gap-boat-chip i { color: var(--erp-green-600); font-size: 11px; }
+.gap-boat-chip i { color: var(--erp-green-700); font-size: 11px; }
 .gap-no-boats {
     font-size: 12.5px;
     color: var(--erp-text-muted);
@@ -672,7 +672,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     margin: 0 0 14px;
 }
 .gap-cred-title i {
-    color: var(--erp-green-600);
+    color: var(--erp-green-700);
     font-size: 15px;
 }
 .gap-form-group {
@@ -704,7 +704,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 }
 .gap-password-row input:focus {
     outline: none;
-    border-color: var(--erp-green-600);
+    border-color: var(--erp-green-700);
     box-shadow: 0 0 0 3px rgba(11, 155, 112, .12);
 }
 .gap-btn-generate {
@@ -725,8 +725,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 }
 .gap-btn-generate:hover {
     background: var(--erp-surface-subtle);
-    border-color: var(--erp-green-600);
-    color: var(--erp-green-600);
+    border-color: var(--erp-green-700);
+    color: var(--erp-green-700);
 }
 .gap-form-hint {
     font-size: 11.5px;
@@ -743,7 +743,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     height: 46px;
     border: none;
     border-radius: var(--radius-btn);
-    background: var(--erp-green-600);
+    background: var(--erp-green-700);
     color: #fff;
     font-size: 14px;
     font-weight: 700;
@@ -805,6 +805,15 @@ require_once __DIR__ . '/../../includes/sidebar.php';
     .gap-table-wrap { overflow-x: auto; }
     .gap-table { min-width: 700px; }
 }
+
+/* hscroll-D (2026-12-10): a tabela tem min-width 860px pela regra global de .erp-table-scroll
+   (erp-v2.css) mas o container tem 808px por causa do painel de 400px — a coluna AÇÕES era
+   cortada 51px em 1920. O e-mail quebra (antes nowrap pela regra global, 230px) e o min-width
+   global é anulado só para esta tabela; ela passa a caber (803px) sem rolagem interna.
+   Não usar .table-sticky-actions aqui: com a tabela mais larga que o container, a coluna fixa
+   cobre o badge da coluna STATUS. */
+.erp-table-scroll > table.gap-table { min-width: 0 !important; }
+.gap-table-wrap .gap-table td:nth-child(3) { overflow-wrap: anywhere; }
 </style>
 
 <div class="conteudo-principal">
@@ -923,7 +932,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                             </td>
                             <td style="text-align:center">
                                 <span class="gap-badge gap-badge-barcos">
-                                    <i class="fas fa-ship" style="font-size:10px; color: var(--erp-green-600);"></i>
+                                    <i class="fas fa-ship" style="font-size:10px; color: var(--erp-green-700);"></i>
                                     <?php echo (int)$p['total_embarcacoes']; ?>
                                 </span>
                             </td>

@@ -180,7 +180,7 @@ require_once __DIR__ . '/../../includes/portal_header.php';
                     <?php $isActive = $anPill['id'] === $analiseAtiva['id']; ?>
                     <a href="<?php echo APP_URL; ?>portal/analises-planos?aba=<?php echo urlencode($abaStatus); ?>&id=<?php echo urlencode($anPill['id']); ?>"
                        class="btn btn-sm"
-                       style="padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s ease; <?php echo $isActive ? 'background: var(--p-green); color: #fff; border: 1px solid var(--p-green); box-shadow: 0 2px 8px rgba(41, 175, 126, 0.35);' : 'background: #f8fafc; color: #334155; border: 1px solid #cbd5e1;'; ?>">
+                       style="padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s ease; <?php echo $isActive ? 'background: var(--p-green-dark); color: #fff; border: 1px solid var(--p-green-dark); box-shadow: 0 2px 8px rgba(41, 175, 126, 0.35);' : 'background: #f8fafc; color: #334155; border: 1px solid #cbd5e1;'; ?>">
                         <i class="fa-solid <?php echo $isActive ? 'fa-circle-check' : 'fa-ship'; ?>"></i>
                         <strong><?php echo h($anPill['numero']); ?></strong>
                         <span>&bull; <?php echo h($anPill['embarcacao_nome']); ?></span>
@@ -354,7 +354,7 @@ require_once __DIR__ . '/../../includes/portal_header.php';
 
                 <?php if (empty($arquivosHistorico)): ?>
                     <div style="padding: 24px; text-align: center; background: var(--p-soft); border-radius: 8px; border: 1px dashed #cbd5e1; color: var(--p-muted); font-size: 0.88rem;">
-                        <i class="fa-regular fa-folder-open" style="font-size: 28px; margin-bottom: 8px; display: block; color: #94a3b8;"></i>
+                        <i class="fa-regular fa-folder-open" style="font-size: 28px; margin-bottom: 8px; display: block; color: #64748b;"></i>
                         Nenhum arquivo enviado ainda para este processo.<br>
                         Utilize o formulário acima para enviar a primeira remessa de memoriais e pranchas.
                     </div>
@@ -409,7 +409,7 @@ require_once __DIR__ . '/../../includes/portal_header.php';
                     <h3 style="margin: 0; font-size: 1rem; color: var(--p-ink); font-weight: 750; display: flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-clipboard-check text-primary"></i> Checklist NORMAM-202
                     </h3>
-                    <span class="badge" style="background: <?php echo $enviadosCount === $totalObrigatorios ? '#22c55e' : '#0284c7'; ?>; color: #fff; font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; font-weight: 700;">
+                    <span class="badge" style="background: <?php echo $enviadosCount === $totalObrigatorios ? '#15803d' : '#0369a1'; ?>; color: #fff; font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; font-weight: 700;">
                         <?php echo $enviadosCount; ?> / <?php echo $totalObrigatorios; ?>
                     </span>
                 </div>
@@ -434,7 +434,7 @@ require_once __DIR__ . '/../../includes/portal_header.php';
                                     <?php echo h($docNormam); ?>
                                 </span>
                             </div>
-                            <span class="badge" style="flex-shrink: 0; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: <?php echo $jaEnviado ? '#dcfce7' : '#f1f5f9'; ?>; color: <?php echo $jaEnviado ? '#15803d' : '#64748b'; ?>; font-weight: 600; margin-top: 1px;">
+                            <span class="badge" style="flex-shrink: 0; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: <?php echo $jaEnviado ? '#dcfce7' : '#f1f5f9'; ?>; color: <?php echo $jaEnviado ? '#15803d' : '#475569'; ?>; font-weight: 600; margin-top: 1px;">
                                 <?php echo $jaEnviado ? 'Enviado' : 'Pendente'; ?>
                             </span>
                         </div>
@@ -507,7 +507,7 @@ require_once __DIR__ . '/../../includes/portal_header.php';
                                 <td>
                                     <strong><?php echo h($outraAn['numero']); ?></strong>
                                     <?php if ($isCurrent): ?>
-                                        <span class="badge" style="background: var(--p-green); color: #fff; font-size: 0.7rem; margin-left: 4px;">Em Exibição</span>
+                                        <span class="badge" style="background: var(--p-green-dark); color: #fff; font-size: 0.7rem; margin-left: 4px;">Em Exibição</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>

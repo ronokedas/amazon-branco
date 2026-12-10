@@ -654,7 +654,7 @@ require_once __DIR__ . '/../../../includes/sidebar.php';
                                         <input type="hidden" name="csrf_token" value="<?php echo gerarCSRF(); ?>">
                                         <input type="hidden" name="action" value="reabrir_proposta">
                                         <input type="hidden" name="id" value="<?php echo h($p['id']); ?>">
-                                        <button type="submit" class="btn btn-info btn-sm" title="Reabrir Proposta" style="padding: 4px 8px;">
+                                        <button type="submit" class="btn btn-primary btn-sm" title="Reabrir Proposta" style="padding: 4px 8px;">
                                             <i class="fas fa-undo"></i>
                                         </button>
                                     </form>

@@ -230,7 +230,7 @@ $titulo_page = 'Entrar no Portal do Cliente';
             border-radius: 10px;
             border: 1px solid #fbc8c8;
             background: #fff0f0;
-            color: #dc3f43;
+            color: #b91c1c;
             font-size: 13.5px;
             font-weight: 600;
             animation: loginShake .4s ease;
@@ -344,8 +344,8 @@ $titulo_page = 'Entrar no Portal do Cliente';
             transition: all .2s;
         }
         .login-remember input:checked {
-            background: #0b9b70;
-            border-color: #0b9b70;
+            background: #087b5c;
+            border-color: #087b5c;
         }
         .login-remember input:checked::after {
             content: "✓";
@@ -356,7 +356,7 @@ $titulo_page = 'Entrar no Portal do Cliente';
         .login-forgot {
             font-size: 13px;
             font-weight: 700;
-            color: #0b9b70;
+            color: #087b5c;
             text-decoration: none;
             transition: color .15s;
         }
@@ -368,7 +368,7 @@ $titulo_page = 'Entrar no Portal do Cliente';
             height: 52px;
             border: none;
             border-radius: 10px;
-            background: linear-gradient(135deg, #0b9b70, #087b5c);
+            background: linear-gradient(135deg, #087b5c, #066b4d);
             color: #ffffff;
             font-family: inherit;
             font-size: 15px;

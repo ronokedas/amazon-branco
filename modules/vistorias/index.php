@@ -242,8 +242,8 @@ require_once __DIR__ . '/../../includes/sidebar.php';
             <p>Acompanhe a execução, a análise e o resultado de cada vistoria.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <a href="<?php echo APP_URL; ?>vistorias/manual" class="inspection-manual-button" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; border: 1px solid #0d9488; color: #0d9488; background: #f0fdfa; transition: all 0.2s ease;">
-                <i class="fa-solid fa-book-open" aria-hidden="true" style="color: #0d9488;"></i> Manual do Vistoriador
+            <a href="<?php echo APP_URL; ?>vistorias/manual" class="inspection-manual-button" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; border: 1px solid #0f766e; color: #0f766e; background: #f0fdfa; transition: all 0.2s ease;">
+                <i class="fa-solid fa-book-open" aria-hidden="true" style="color: #0f766e;"></i> Manual do Vistoriador
             </a>
             <a href="<?php echo APP_URL; ?>agendamentos" class="inspection-new-button">
                 <i class="fas fa-calendar-check" aria-hidden="true"></i> Ver todos agendamentos
@@ -286,11 +286,11 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                                     <i class="fa-regular fa-calendar"></i> <?= h($dataAgenda) ?><?= $horaAgenda ? ' às ' . h($horaAgenda) : '' ?>
                                 </span>
                                 <?php if ($isEmAndamento): ?>
-                                    <span style="font-size: 10.5px; font-weight: 800; background: #e0f2fe; color: #0284c7; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">
+                                    <span style="font-size: 10.5px; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">
                                         <i class="fa-solid fa-spinner fa-spin"></i> EM ANDAMENTO
                                     </span>
                                 <?php else: ?>
-                                    <span style="font-size: 10.5px; font-weight: 700; background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 4px;">
+                                    <span style="font-size: 10.5px; font-weight: 700; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px;">
                                         <i class="fa-regular fa-clock"></i> AGENDADA
                                     </span>
                                 <?php endif; ?>
@@ -312,7 +312,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                             <?php endif; ?>
                         </div>
 
-                        <a href="<?= h($urlRelatorio) ?>" class="btn btn-sm" style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 6px; text-decoration: none; color: #fff; background: <?= $isEmAndamento ? '#0284c7' : '#0d9488' ?>;">
+                        <a href="<?= h($urlRelatorio) ?>" class="btn btn-sm" style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 6px; text-decoration: none; color: #fff; background: <?= $isEmAndamento ? '#0369a1' : '#0f766e' ?>;">
                             <i class="fa-solid <?= $isEmAndamento ? 'fa-pen-to-square' : 'fa-play' ?>"></i>
                             <?= $isEmAndamento ? 'Continuar Vistoria' : 'Iniciar Vistoria' ?>
                         </a>

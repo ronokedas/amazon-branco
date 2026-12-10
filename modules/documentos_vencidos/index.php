@@ -377,11 +377,15 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 }
 .kpis-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
-@media (max-width: 992px) {
+/* Sem rolagem horizontal: o card pode encolher abaixo do conteudo minimo. */
+.kpi-card { min-width: 0; }
+.kpi-card .kpi-icon { flex-shrink: 0; }
+.kpi-card > div:last-child { min-width: 0; }
+@media (max-width: 1200px) {
     .kpis-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 576px) {
@@ -420,10 +424,11 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
 .subcat-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     border-bottom: 2px solid #e5e7eb;
     margin-bottom: 20px;
-    overflow-x: auto;
+    overflow-x: visible;
     padding-bottom: 2px;
 }
 .subcat-tab {
@@ -512,7 +517,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
 <div class="docvenc-container">
     <!-- Header e Diretrizes -->
-    <div class="d-flex justify-content-between align-items-start mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
         <div>
             <h3 class="fw-bold mb-1" style="color: #064e3b;">
                 <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i> Documentos Vencidos

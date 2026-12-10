@@ -196,7 +196,7 @@ require __DIR__ . '/../../includes/sidebar.php';
                         <i class="fa-solid fa-circle-check"></i> Ofício Assinado
                     </span>
                     <?php if (!$somenteLeitura): ?>
-                        <button type="button" class="btn btn-sm btn-outline-light" onclick="abrirModalAssinarOficio('dossie', '<?= h($d['id']) ?>', '<?= h(addslashes($d['destinatario_autoridade'] ?? '')) ?>', '<?= h(addslashes($d['numero_oficio'] ?? '')) ?>', '<?= h(addslashes($d['assinante_nome'] ?? '')) ?>', '<?= h(addslashes($d['assinante_cargo'] ?? '')) ?>', '<?= (int)($d['responsavel_assinatura_id'] ?? 0) ?>')" title="Alterar assinatura ou dados do ofício">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="abrirModalAssinarOficio('dossie', '<?= h($d['id']) ?>', '<?= h(addslashes($d['destinatario_autoridade'] ?? '')) ?>', '<?= h(addslashes($d['numero_oficio'] ?? '')) ?>', '<?= h(addslashes($d['assinante_nome'] ?? '')) ?>', '<?= h(addslashes($d['assinante_cargo'] ?? '')) ?>', '<?= (int)($d['responsavel_assinatura_id'] ?? 0) ?>')" title="Alterar assinatura ou dados do ofício">
                             <i class="fa-solid fa-pen-nib"></i>
                         </button>
                     <?php endif; ?>
