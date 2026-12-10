@@ -17,6 +17,7 @@ require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
 require_once __DIR__ . '/../../includes/analise_planos.php';
+require_once __DIR__ . '/../../includes/agenda_calendario.php';
 
 
 
@@ -1643,6 +1644,7 @@ switch ($action) {
             $vendedor_id     = $_POST['vendedor_id'] ?? null;
 
             $motivo_reatribuicao = trim(sanitizar($_POST['motivo_reatribuicao'] ?? ''));
+            $motivo_reagendamento = trim(sanitizar($_POST['motivo_reagendamento'] ?? ''));
 
 
 
@@ -1768,6 +1770,11 @@ switch ($action) {
 
                     if (!empty($vAgId)) {
 
+                        // Historico de reagendamento: guarda data/hora anterior antes de atualizar.
+                        $stmtAntMulti = $pdo->prepare('SELECT data_vistoria, hora_vistoria FROM agendamentos WHERE id = :id');
+                        $stmtAntMulti->execute([':id' => $vAgId]);
+                        $agAnteriorMulti = $stmtAntMulti->fetch(PDO::FETCH_ASSOC) ?: null;
+
                         $stmtUpAg = $pdo->prepare("
 
                             UPDATE agendamentos SET
@@ -1837,6 +1844,15 @@ switch ($action) {
                             ':id'               => $vAgId,
 
                         ]);
+
+                        if (!empty($agAnteriorMulti)) {
+                            $horaAntigaMulti = !empty($agAnteriorMulti['hora_vistoria']) ? substr((string)$agAnteriorMulti['hora_vistoria'], 0, 5) : null;
+                            $mudouMulti = ($agAnteriorMulti['data_vistoria'] ?? null) !== ($vData ?: null) || $horaAntigaMulti !== ($vHora ?: null);
+                            if ($mudouMulti && $motivo_reagendamento === '') {
+                                throw new RuntimeException('Informe o motivo do reagendamento para alterar a data ou o horário da vistoria.');
+                            }
+                            registrarHistoricoAgendamento($pdo, (string)$vAgId, $agAnteriorMulti['data_vistoria'] ?? null, $agAnteriorMulti['hora_vistoria'] ?? null, $vData, $vHora, $motivo_reagendamento, $_SESSION['usuario_id'] ?? null);
+                        }
 
                     } else {
 
@@ -2088,6 +2104,16 @@ switch ($action) {
 
 
 
+            // Reagendamento: data ou hora mudou exige motivo (fica no historico).
+            $dataNovaNorm = $data_vistoria !== '' ? $data_vistoria : null;
+            $horaNovaNorm = !empty($hora_vistoria) ? substr((string)$hora_vistoria, 0, 5) : null;
+            $dataAntigaNorm = $agendamentoAtual['data_vistoria'] ?? null;
+            $horaAntigaNorm = !empty($agendamentoAtual['hora_vistoria']) ? substr((string)$agendamentoAtual['hora_vistoria'], 0, 5) : null;
+            if ($agendamentoAtual && ($dataAntigaNorm !== $dataNovaNorm || $horaAntigaNorm !== $horaNovaNorm) && $motivo_reagendamento === '') {
+                setMensagem('error', 'Informe o motivo do reagendamento para alterar a data ou o horário da vistoria.');
+                redirecionar($destinoFormulario);
+            }
+
             $pdo->beginTransaction();
 
             $vistoriadorOrigemRetorno = null;
@@ -2203,6 +2229,8 @@ switch ($action) {
                 ':id'              => $id,
 
             ]);
+
+            registrarHistoricoAgendamento($pdo, (string)$id, $dataAntigaNorm, $horaAntigaNorm, $dataNovaNorm, $horaNovaNorm, $motivo_reagendamento, $_SESSION['usuario_id'] ?? null);
 
 
 

@@ -53,6 +53,26 @@ $statusMap = [
         </div>
     </header>
 
+    <?php
+    require_once __DIR__ . '/../../../includes/rh_licencas.php';
+    $resumoLicAnalista = rhLicencasResumo($pdo, (string)($_SESSION['usuario_id'] ?? ''));
+    $alertasLicAnalista = (int)$resumoLicAnalista['vencidas'] + (int)$resumoLicAnalista['proximas'] + (int)$resumoLicAnalista['irregulares'];
+    if ($alertasLicAnalista > 0):
+    ?>
+    <div style="background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#78350f;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-id-badge" style="font-size:1.2rem;color:#b45309;"></i>
+            <div>
+                <strong style="color:#78350f;">Atenção às suas Licenças Profissionais:</strong>
+                <span style="font-size:.88rem;">
+                    <?= (int)$resumoLicAnalista['vencidas'] ?> vencida(s), <?= (int)$resumoLicAnalista['proximas'] ?> próxima(s) do vencimento e <?= (int)$resumoLicAnalista['irregulares'] ?> irregular(es).
+                </span>
+            </div>
+        </div>
+        <a href="<?= APP_URL ?>rh/licencas?situacao=<?= (int)$resumoLicAnalista['vencidas'] > 0 ? 'VENCIDO' : 'PROXIMO_VENCIMENTO' ?>" class="btn btn-sm btn-warning" style="font-weight:700;color:#0f172a;">Consultar Minhas Licenças</a>
+    </div>
+    <?php endif; ?>
+
     <!-- Alerta de Urgência de Prazo -->
     <?php if ($planoUrgente): ?>
         <?php

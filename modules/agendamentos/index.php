@@ -18,6 +18,14 @@ if (!in_array($porPagina, [10, 15, 25, 50, 100], true)) {
     $porPagina = 15;
 }
 
+// Visão padrão de Agendamentos é o Calendário (decisão do usuário, 09/12/2026).
+// A Lista continua existindo via ?visao=lista ou via links com filtro/paginação.
+$temParametroLista = isset($_GET['status']) || isset($_GET['data']) || isset($_GET['busca']) || isset($_GET['pagina']) || isset($_GET['por_pagina']);
+if (($_GET['visao'] ?? '') !== 'lista' && !$temParametroLista) {
+    header('Location: ' . APP_URL . 'agendamentos/calendario');
+    exit;
+}
+
 $agendamentoUrl = function(array $novos = []) use (&$filtro_status, &$filtro_data, &$busca, &$paginaAtual, &$porPagina): string {
     $params = [
         'status' => $filtro_status !== '' ? $filtro_status : null,
@@ -222,10 +230,16 @@ require_once __DIR__ . '/../../includes/sidebar.php';
             <h1>Agendamentos</h1>
             <p>Organize as próximas vistorias e acompanhe cada compromisso.</p>
         </div>
+        <a href="<?= APP_URL ?>agendamentos/calendario" class="schedule-cal-button"><i class="fa-solid fa-calendar-days"></i> Calendário</a>
         <?php if ($cargo !== 'VISTORIADOR'): ?>
             <a href="<?= APP_URL ?>agendamentos/form" class="schedule-new-button"><i class="fa-solid fa-plus"></i> Novo agendamento</a>
         <?php endif; ?>
     </header>
+
+    <nav class="schedule-tabs" aria-label="Visualização de agendamentos">
+        <a href="<?= APP_URL ?>agendamentos" class="active" aria-current="page"><i class="fa-solid fa-list"></i> Lista</a>
+        <a href="<?= APP_URL ?>agendamentos/calendario"><i class="fa-solid fa-calendar-days"></i> Calendário</a>
+    </nav>
 
     <section class="schedule-summary" aria-label="Resumo dos agendamentos">
         <div><span>Total</span><strong><?= $total_agendamentos ?></strong></div>

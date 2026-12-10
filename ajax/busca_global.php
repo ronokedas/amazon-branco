@@ -41,6 +41,12 @@ $podeEmbarcacoes  = podeAcessar('embarcacoes');
 $podeClientes     = podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes');
 $podeVistorias    = podeAcessar('vistorias') || podeAcessar('relatorios_aprovacao');
 $podeComercial    = podeAcessar('comercial');
+$podeDocumentos   = podeAcessar('documentos');
+$podeFinanceiro   = podeAcessar('financeiro');
+$podeUsuarios     = podeAcessar('usuarios');
+$podeConfig       = podeAcessar('configuracoes');
+$podeEmails       = podeAcessar('emails');
+$podeRhLicencas   = $podeUsuarios || (function_exists('temPerfil') && (temPerfil('VISTORIADOR') || temPerfil('ANALISTA')));
 
 // Formatação amigável de status
 function formatarBadgeStatus(?string $status): array {
@@ -55,6 +61,59 @@ function formatarBadgeStatus(?string $status): array {
 }
 
 try {
+    // ---------------------------------------------------------
+    // 0. NAVEGAÇÃO (Frente 4: Ctrl+K também encontra páginas)
+    // ---------------------------------------------------------
+    $termoNorm = mb_strtolower($termo, 'UTF-8');
+    $termoNorm = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $termoNorm) ?: $termoNorm;
+    $paginas = [
+        ['titulo' => 'Dashboard', 'url' => 'dashboard', 'chaves' => 'dashboard painel inicio home', 'ok' => true],
+        ['titulo' => 'Agendamentos', 'url' => 'agendamentos', 'chaves' => 'agendamentos agenda agendar', 'ok' => podeAcessar('agendamentos')],
+        ['titulo' => 'Calendário de Vistorias', 'url' => 'agendamentos/calendario', 'chaves' => 'calendario vistorias agenda mes escala', 'ok' => podeAcessar('agendamentos')],
+        ['titulo' => 'Vistorias Técnicas', 'url' => 'vistorias', 'chaves' => 'vistorias tecnicas relatorio vistoria', 'ok' => $podeVistorias],
+        ['titulo' => 'Clientes e Armadores', 'url' => 'clientes', 'chaves' => 'clientes armadores proprietarios despachantes', 'ok' => $podeClientes],
+        ['titulo' => 'Embarcações', 'url' => 'embarcacoes', 'chaves' => 'embarcacoes barcos frota navios', 'ok' => $podeEmbarcacoes],
+        ['titulo' => 'Protocolos e Dossiês', 'url' => 'protocolos', 'chaves' => 'protocolos dossies documentos tramites', 'ok' => $podeProtocolos],
+        ['titulo' => 'Propostas Comerciais', 'url' => 'comercial/propostas', 'chaves' => 'propostas comercial orcamento vendas', 'ok' => $podeComercial],
+        ['titulo' => 'Certificados', 'url' => 'documentacao/certificados', 'chaves' => 'certificados csn lc lp cht cnbl cnarq', 'ok' => $podeCertificados],
+        ['titulo' => 'Análise de Planos', 'url' => 'analises-planos', 'chaves' => 'analise planos rap normam engenharia', 'ok' => $podeAnalises],
+        ['titulo' => 'Banco NORMAM', 'url' => 'analises-planos/referencias', 'chaves' => 'banco normam normas requisitos exigencias', 'ok' => $podeAnalises],
+        ['titulo' => 'Aprovação de Vistorias', 'url' => 'documentacao/aprovacao_relatorios', 'chaves' => 'aprovacao vistorias relatorios homologacao', 'ok' => podeAcessar('relatorios_aprovacao')],
+        ['titulo' => 'Documentos', 'url' => 'documentos', 'chaves' => 'documentos central embarcacao arquivos', 'ok' => $podeDocumentos],
+        ['titulo' => 'Documentos Vencidos', 'url' => 'documentos-vencidos', 'chaves' => 'documentos vencidos vencimento renovar', 'ok' => podeAcessar('documentos_vencidos')],
+        ['titulo' => 'Vencimentos Navais', 'url' => 'certificados/vencimentos', 'chaves' => 'vencimentos navais certificados validade', 'ok' => podeAcessar('vencimentos_certificados')],
+        ['titulo' => 'Serviços', 'url' => 'servicos', 'chaves' => 'servicos tabela precos', 'ok' => podeAcessar('servicos')],
+        ['titulo' => 'Financeiro', 'url' => 'financeiro', 'chaves' => 'financeiro lancamentos contas receber relatorios', 'ok' => $podeFinanceiro],
+        ['titulo' => 'Funcionários e Cargos', 'url' => 'usuarios', 'chaves' => 'funcionarios cargos equipe rh usuarios', 'ok' => $podeUsuarios],
+        ['titulo' => 'Licenças Profissionais', 'url' => 'rh/licencas', 'chaves' => 'licencas profissionais vencimento rh', 'ok' => $podeRhLicencas],
+        ['titulo' => 'Unidades e Filiais', 'url' => 'rh/unidades', 'chaves' => 'unidades filiais escritorios belem manaus', 'ok' => ($podeConfig || $podeUsuarios)],
+        ['titulo' => 'E-mails', 'url' => 'emails', 'chaves' => 'emails mensagens enviados', 'ok' => $podeEmails],
+        ['titulo' => 'Configurações', 'url' => 'configuracoes', 'chaves' => 'configuracoes ajustes sistema backup', 'ok' => $podeConfig],
+        ['titulo' => 'Minhas Assinaturas', 'url' => 'minhas-assinaturas', 'chaves' => 'minhas assinaturas assinar documentos', 'ok' => true],
+        ['titulo' => 'Manual do Vistoriador', 'url' => 'vistorias/manual', 'chaves' => 'manual vistoriador guia procedimentos', 'ok' => $podeRhLicencas],
+    ];
+    $nNav = 0;
+    foreach ($paginas as $pg) {
+        if ($nNav >= 5) break;
+        if (empty($pg['ok'])) continue;
+        $chavesNorm = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtolower($pg['titulo'] . ' ' . $pg['chaves'], 'UTF-8')) ?: '';
+        if (mb_strpos($chavesNorm, $termoNorm) === false) continue;
+        $resultados[] = [
+            'id' => 'nav-' . $pg['url'],
+            'tipo' => 'navegacao',
+            'categoria' => 'Navegação',
+            'categoria_slug' => 'navegacao',
+            'nome' => $pg['titulo'],
+            'titulo' => $pg['titulo'],
+            'subtitulo' => 'Ir para a página',
+            'badge' => 'Página',
+            'badge_class' => 'badge-neutral',
+            'icone' => 'fa-compass',
+            'url' => $pg['url'],
+        ];
+        $nNav++;
+    }
+
     // ---------------------------------------------------------
     // 1. CERTIFICADOS NAVAIS (CSN, LC, LP, CNBL, CNARQ, CHT)
     // ---------------------------------------------------------
@@ -390,12 +449,29 @@ try {
     // 6. VISTORIAS TÉCNICAS
     // ---------------------------------------------------------
     if ($podeVistorias) {
+        // Frente 4: vistoriador só vê as próprias vistorias (mesma regra de vistorias/index.php).
+        $escopoVistoriador = '';
+        if (getCargo() === 'VISTORIADOR') {
+            $idsVist = array_values(array_filter([(string)($_SESSION['usuario_id'] ?? '')]));
+            $emailBusca = trim((string)($_SESSION['usuario_email'] ?? ''));
+            if ($emailBusca !== '') {
+                try {
+                    $stmtIdsBusca = $pdo->prepare("SELECT id FROM usuarios WHERE email = :mail");
+                    $stmtIdsBusca->execute([':mail' => $emailBusca]);
+                    $idsEnc = $stmtIdsBusca->fetchAll(PDO::FETCH_COLUMN);
+                    if (!empty($idsEnc)) $idsVist = array_values(array_unique(array_merge($idsVist, $idsEnc)));
+                } catch (Throwable $e) {}
+            }
+            $escVistIds = "'" . implode("','", array_map('addslashes', $idsVist)) . "'";
+            $escopoVistoriador = " AND (a.vistoriador_id IN ({$escVistIds}) OR v.criado_por IN ({$escVistIds}) OR a.vistoriador_id IS NULL)";
+        }
         $stmt = $pdo->prepare("
             SELECT v.id, v.numero, v.finalidade, v.status, e.nome AS embarcacao_nome,
                    CONCAT('vistorias/detalhe?id=', v.id) AS url
             FROM vistorias v
             INNER JOIN embarcacoes e ON e.id = v.embarcacao_id
-            WHERE v.numero LIKE ? OR e.nome LIKE ? OR v.finalidade LIKE ?
+            LEFT JOIN agendamentos a ON a.id = v.agendamento_id
+            WHERE (v.numero LIKE ? OR e.nome LIKE ? OR v.finalidade LIKE ?)" . $escopoVistoriador . "
             ORDER BY v.criado_em DESC
             LIMIT 5
         ");

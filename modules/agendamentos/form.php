@@ -268,6 +268,16 @@ if ($editando) {
 
             $agendamento = array_merge($agendamento, $dados);
 
+            // Historico de reagendamentos (Frente 4).
+            $historicoReagendamentos = [];
+            try {
+                $stmtHist = $pdo->prepare("SELECT h.*, u.nome AS alterado_por_nome FROM agendamentos_historico h LEFT JOIN usuarios u ON u.id = h.alterado_por WHERE h.agendamento_id = :id ORDER BY h.criado_em DESC");
+                $stmtHist->execute([':id' => $id]);
+                $historicoReagendamentos = $stmtHist->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Exception $e) {
+                $historicoReagendamentos = [];
+            }
+
             if (empty($agendamento['analista_id']) && !empty($agendamento['proposta_id'])) {
 
                 $stmtApCheck = $pdo->prepare("SELECT analista_id, prazo_agendado_em FROM analises_planos WHERE proposta_id = :prop ORDER BY criado_em DESC LIMIT 1");
@@ -1388,6 +1398,25 @@ if (!empty($agendamento['proposta_id'])) {
 
                         </div>
 
+                        <?php if ($editando): ?>
+                            <div class="form-row" id="linhaMotivoReagendamento" style="display: none;">
+
+                                <div class="form-group col-12">
+
+                                    <label for="motivo_reagendamento">Motivo do reagendamento</label>
+
+                                    <textarea id="motivo_reagendamento" name="motivo_reagendamento" rows="2" maxlength="500"
+
+                                              placeholder="Obrigatório somente se a data ou o horário mudar. Ex.: cliente pediu adiamento por maré desfavorável."></textarea>
+
+                                    <small>O motivo fica registrado no histórico de reagendamentos, junto com a data/hora anterior e a nova.</small>
+
+                                </div>
+
+                            </div>
+
+                        <?php endif; ?>
+
                     </div>
 
 
@@ -1530,6 +1559,28 @@ if (!empty($agendamento['proposta_id'])) {
 
         </form>
 
+        <?php if ($editando && !empty($historicoReagendamentos ?? [])): ?>
+        <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin-top: 20px; background: #fff;">
+            <div style="font-weight: 600; color: #0f766e; margin-bottom: 12px; font-size: 0.95rem;">
+                <i class="fas fa-history"></i> Histórico de reagendamentos
+            </div>
+            <table class="table" style="margin: 0;">
+                <thead><tr><th>Data/hora anterior</th><th>Nova data/hora</th><th>Motivo</th><th>Alterado por</th><th>Quando</th></tr></thead>
+                <tbody>
+                <?php foreach ($historicoReagendamentos as $h): ?>
+                    <tr>
+                        <td><?php echo !empty($h['data_anterior']) ? h(formatarData($h['data_anterior'])) . ' ' . h(substr((string)$h['hora_anterior'], 0, 5)) : '—'; ?></td>
+                        <td><?php echo !empty($h['data_nova']) ? h(formatarData($h['data_nova'])) . ' ' . h(substr((string)$h['hora_nova'], 0, 5)) : '—'; ?></td>
+                        <td><?php echo h($h['motivo']); ?></td>
+                        <td><?php echo h($h['alterado_por_nome'] ?? '—'); ?></td>
+                        <td><?php echo h($h['criado_em']); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+
     </div>
 
 </div>
@@ -1539,6 +1590,34 @@ if (!empty($agendamento['proposta_id'])) {
 <script>
 
 var embarcacoesOriginais = null;
+
+// Frente 4: motivo de reagendamento aparece quando data/hora muda (edicao).
+(function () {
+    var linha = document.getElementById('linhaMotivoReagendamento');
+    var motivo = document.getElementById('motivo_reagendamento');
+    var dataInput = document.getElementById('data_vistoria');
+    var horaInput = document.getElementById('hora_vistoria');
+    if (!linha || !dataInput) return;
+    var dataOrig = dataInput.value || '';
+    var horaOrig = horaInput ? (horaInput.value || '') : '';
+    function mostrar(m, exigir) {
+        linha.style.display = m ? '' : 'none';
+        if (motivo) motivo.required = !!exigir;
+    }
+    function checar() {
+        var mudou = (dataInput.value || '') !== dataOrig || (horaInput ? (horaInput.value || '') !== horaOrig : false);
+        mostrar(mudou, mudou);
+    }
+    dataInput.addEventListener('change', checar);
+    if (horaInput) horaInput.addEventListener('change', checar);
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (t && t.classList && (t.classList.contains('multi-data-vistoria') || t.classList.contains('multi-hora-vistoria'))) {
+            mostrar(true, false);
+        }
+    });
+    checar();
+})();
 
 var servicosIniciamTravados = <?php echo $servicosTravados ? 'true' : 'false'; ?>;
 

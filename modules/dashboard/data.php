@@ -418,6 +418,34 @@ function dashboardLoadData(PDO $pdo, string $cargo, string $usuarioId): array
           )
         ORDER BY COALESCE(v.assinatura_em, v.atualizado_em) DESC
         LIMIT 4", $paramsAlerta);
+        // Frente 4: Pendências do vistoriador (A/S, retornos e exigências vencidas/a vencer em 7 dias).
+        $sqlPendencias = "
+            SELECT 'A/S pendente' AS tipo, v.id AS vistoria_id, v.numero, e.nome AS embarcacao,
+                   ve.vencimento, CONCAT('vistorias/relatorio?id=', v.id) AS url
+            FROM vistoria_exigencias ve
+            JOIN vistorias v ON v.id = ve.vistoria_id
+            JOIN embarcacoes e ON e.id = v.embarcacao_id
+            LEFT JOIN agendamentos a ON a.id = v.agendamento_id
+            WHERE {$wHist} AND ve.antes_de_suspender = 1 AND ve.conforme = 'nao' AND ve.status_item <> 'cumprida'
+            UNION ALL
+            SELECT 'Retorno de exigências' AS tipo, v.id AS vistoria_id, v.numero, e.nome AS embarcacao,
+                   NULL AS vencimento, CONCAT('vistorias/relatorio?id=', v.id) AS url
+            FROM vistoria_retornos vr
+            JOIN vistorias v ON v.id = vr.relatorio_origem_id
+            JOIN embarcacoes e ON e.id = v.embarcacao_id
+            LEFT JOIN agendamentos a ON a.id = v.agendamento_id
+            WHERE {$wHist} AND vr.tipo = 'EXIGENCIAS' AND vr.status IN ('PENDENTE_AGENDAMENTO', 'AGENDADO')
+            UNION ALL
+            SELECT 'Exigência a vencer' AS tipo, v.id AS vistoria_id, v.numero, e.nome AS embarcacao,
+                   ve.vencimento, CONCAT('vistorias/relatorio?id=', v.id) AS url
+            FROM vistoria_exigencias ve
+            JOIN vistorias v ON v.id = ve.vistoria_id
+            JOIN embarcacoes e ON e.id = v.embarcacao_id
+            LEFT JOIN agendamentos a ON a.id = v.agendamento_id
+            WHERE {$wHist} AND ve.vencimento IS NOT NULL AND ve.vencimento <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) AND ve.status_item <> 'cumprida' AND NOT (ve.antes_de_suspender = 1 AND ve.conforme = 'nao')
+        ";
+        $base['pendencias'] = dashRows($pdo, $sqlPendencias . " ORDER BY (vencimento IS NULL), vencimento LIMIT 8", $params);
+        $base['kpis']['pendencias'] = (int)dashScalar($pdo, "SELECT COUNT(*) FROM ({$sqlPendencias}) t", $params);
         return $base;
     }
 

@@ -505,6 +505,26 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
         </div>
     </header>
 
+    <?php
+    require_once __DIR__ . '/../../../includes/rh_licencas.php';
+    $resumoLicAdmin = rhLicencasResumo($pdo, null);
+    $alertasLicAdmin = (int)$resumoLicAdmin['vencidas'] + (int)$resumoLicAdmin['proximas'] + (int)$resumoLicAdmin['irregulares'];
+    if ($alertasLicAdmin > 0):
+    ?>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-left:5px solid #dc2626;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7f1d1d;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-id-card-clip" style="font-size:1.2rem;color:#dc2626;"></i>
+            <div>
+                <strong style="color:#7f1d1d;">RH / Equipe — Alertas de Licenças Profissionais:</strong>
+                <span style="font-size:.88rem;">
+                    <?= (int)$resumoLicAdmin['vencidas'] ?> vencida(s), <?= (int)$resumoLicAdmin['proximas'] ?> vencendo em até <?= (int)$resumoLicAdmin['dias_alerta'] ?> dias e <?= (int)$resumoLicAdmin['irregulares'] ?> irregular(es).
+                </span>
+            </div>
+        </div>
+        <a href="<?= APP_URL ?>rh/licencas?situacao=VENCIDO" class="btn btn-sm btn-danger" style="font-weight:700;">Gerenciar Licenças</a>
+    </div>
+    <?php endif; ?>
+
     <?php 
     $relatoriosProntos = $dashboard['relatorios_prontos_certificacao'] ?? [];
     if (!empty($relatoriosProntos)): 
@@ -612,7 +632,7 @@ $isSecretaria = in_array($usuarioCargo, ['SECRETARIA', 'ATENDIMENTO'], true);
                 <div class="dash-kpi-card__icon"><i class="fa-solid fa-compass-drafting"></i></div>
             </div>
             <div class="dash-kpi-card__value"><?= (int)($resumo['analises_em_aberto'] ?? 0) ?></div>
-            <div class="dash-kpi-card__sub">Planos em aberto · <strong><?= (int)($resumo['dossies_total'] ?? 0) ?> dossiês</strong></div>
+            <div class="dash-kpi-card__sub">Planos em aberto · <strong><?= (int)($totalDocumentosPendentes ?? 0) ?> pendente<?= ($totalDocumentosPendentes ?? 0) === 1 ? '' : 's' ?></strong></div>
         </a>
 
         <!-- Saúde Financeira -->

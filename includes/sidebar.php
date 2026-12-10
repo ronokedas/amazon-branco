@@ -68,13 +68,19 @@ if (!function_exists('isActive')) {
 .sidebar.collapsed .sidebar-search-wrap {
     display: none;
 }
+/* Selo oficial circular no topo (redesign global) */
+.sidebar-brand-logo{width:120px!important;height:120px!important;border-radius:50%;object-fit:contain;background:#fff;padding:5px;box-sizing:border-box;box-shadow:0 0 0 3px rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.30)}
+.sidebar-brand-icon{width:44px!important;height:44px!important;border-radius:50%;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box;box-shadow:0 0 0 2px rgba(255,255,255,.10)}
+.sidebar-logo-area{min-height:150px!important;padding:16px 12px!important}
+.sidebar.collapsed .sidebar-logo-area{min-height:60px!important;padding:12px 6px!important}
+.sidebar-logo-area .logo-title{justify-content:center}
 </style>
 
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo-area">
         <a href="<?= APP_URL ?>dashboard" class="logo-title" aria-label="Amazon Certificadora - Início">
-            <img src="<?= APP_URL ?>img/logo-amazon-sidebar.svg" alt="Amazon Certificadora" class="sidebar-brand-logo">
-            <img src="<?= APP_URL ?>img/logo-amazon-icon.svg" alt="" class="sidebar-brand-icon" aria-hidden="true">
+            <img src="<?= APP_URL ?>img/logo.png" alt="Amazon Certificadora" class="sidebar-brand-logo">
+            <img src="<?= APP_URL ?>img/logo.png" alt="" class="sidebar-brand-icon" aria-hidden="true">
         </a>
         <button class="btn-sidebar-toggle" id="sidebar-toggle" title="Recolher / Expandir Menu"><i class="fa-solid fa-chevron-left"></i></button>
     </div>
@@ -95,113 +101,102 @@ if (!function_exists('isActive')) {
             </a>
         <?php endif; ?>
 
-        <!-- 2. OPERAÇÃO NAVAL (Ciclo cronológico de vistorias e emissão) -->
-        <?php 
-        $temModelosEstatutarios = podeAcessar('documentacao') || podeAcessar('doc_csn') || podeAcessar('doc_cnbl') || podeAcessar('doc_cnarq') || podeAcessar('doc_nar') || podeAcessar('doc_lp') || podeAcessar('doc_lc') || podeAcessar('doc_cht');
-        $temOperacaoNaval = podeAcessar('agendamentos') || podeAcessar('vistorias') || podeAcessar('relatorios_aprovacao') || podeAcessar('certificados') || podeAcessar('vencimentos_certificados') || podeAcessar('documentos_vencidos') || $temModelosEstatutarios;
+        <!-- 2. OPERAÇÃO NAVAL -->
+        <?php
+        $temVistoriasGrupo = podeAcessar('agendamentos') || podeAcessar('vistorias') || podeAcessar('relatorios_aprovacao');
+        $vistoriasGrupoAtivo = strpos($pagina_atual, 'agendamentos') === 0
+            || (strpos($pagina_atual, 'vistorias') === 0 && strpos($pagina_atual, 'vistorias/manual') !== 0)
+            || isActive('documentacao/aprovacao_relatorios', $pagina_atual) !== '';
         ?>
-        <?php if ($temOperacaoNaval): ?>
+        <?php if ($temVistoriasGrupo): ?>
             <div class="nav-group-label">OPERAÇÃO NAVAL</div>
-            <?php if (podeAcessar('agendamentos')): ?>
-                <a href="<?= APP_URL ?>agendamentos" class="nav-item<?= isActive('agendamentos',$pagina_atual) ?>" data-label="Agendamentos">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <span class="nav-text">Agendamentos</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('vistorias')): ?>
-                <a href="<?= APP_URL ?>vistorias" class="nav-item<?= (isActive('vistorias',$pagina_atual) || (strpos($pagina_atual,'vistorias')===0 && strpos($pagina_atual,'vistorias/aprovacao')===false && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false)) ? ' active' : '' ?>" data-label="Vistorias">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                    <span class="nav-text">Vistorias Técnicas</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('relatorios_aprovacao')): ?>
-                <a href="<?= APP_URL ?>documentacao/aprovacao_relatorios" class="nav-item<?= isActive('documentacao/aprovacao_relatorios',$pagina_atual) ?>" data-label="Aprovação Vistorias">
-                    <i class="fa-solid fa-file-circle-check"></i>
-                    <span class="nav-text">Aprovação Vistorias</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('certificados')): ?>
-                <a href="<?= APP_URL ?>certificados" class="nav-item<?= isActive('certificados',$pagina_atual) ?>" data-label="Certificados">
-                    <i class="fa-solid fa-award"></i>
-                    <span class="nav-text">Certificados</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('vencimentos_certificados')): ?>
-                <a href="<?= APP_URL ?>certificados/vencimentos" class="nav-item<?= isActive('certificados/vencimentos',$pagina_atual) ?>" data-label="Vencimentos Navais">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span class="nav-text">Vencimentos Navais</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('documentos_vencidos')): ?>
-                <?php $totalBadgeDocsVenc = function_exists('obterTotalDocumentosVencidos') ? obterTotalDocumentosVencidos($pdo) : 0; ?>
-                <a href="<?= APP_URL ?>documentos-vencidos" class="nav-item<?= (strpos($pagina_atual,'documentos-vencidos')===0) ? ' active' : '' ?>" data-label="Documentos Vencidos">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i>
-                    <span class="nav-text">Documentos Vencidos</span>
-                    <?php if ($totalBadgeDocsVenc > 0): ?>
-                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.68rem; padding: 0.22rem 0.5rem; font-weight: 700;"><?= $totalBadgeDocsVenc ?></span>
+                
+                    <?php if (podeAcessar('agendamentos')): ?>
+                        <a href="<?= APP_URL ?>agendamentos/calendario" class="nav-item<?= strpos($pagina_atual,'agendamentos')===0 ? ' active' : '' ?>" data-label="Agendamentos"><i class="fa-solid fa-calendar-days"></i><span class="nav-text">Agendamentos</span></a>
                     <?php endif; ?>
-                </a>
-            <?php endif; ?>
-            <?php if ($temModelosEstatutarios): ?>
-                <div class="nav-group">
-                    <a href="#" class="nav-item<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' active' : '' ?>" data-label="Modelos Estatutários" onclick="this.parentElement.querySelector('.nav-submenu').classList.toggle('open');this.querySelector('.nav-chevron')?.classList.toggle('rotated');return false;">
-                        <i class="fa-solid fa-file-shield"></i>
-                        <span class="nav-text">Modelos Estatutários</span>
-                        <i class="fa-solid fa-chevron-down nav-chevron<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' rotated' : '' ?>"></i>
-                    </a>
-                    <div class="nav-submenu<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' open' : '' ?>">
-                        <?php if (podeAcessar('doc_csn')): ?>
-                            <a href="<?= APP_URL ?>documentacao/certificados" class="nav-item nav-subitem<?= isActive('documentacao/certificados',$pagina_atual) ?>">Certificados (CSN)</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_cnbl')): ?>
-                            <a href="<?= APP_URL ?>documentacao/cnbl" class="nav-item nav-subitem<?= isActive('documentacao/cnbl',$pagina_atual) ?>">CNBL</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_cnarq')): ?>
-                            <a href="<?= APP_URL ?>documentacao/cnarq" class="nav-item nav-subitem<?= isActive('documentacao/cnarq',$pagina_atual) ?>">CNARQ</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_nar')): ?>
-                            <a href="<?= APP_URL ?>documentacao/nar" class="nav-item nav-subitem<?= (strpos($pagina_atual,'documentacao/nar')===0) ? ' active' : '' ?>">Notas de Arqueação (NAR)</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_lp')): ?>
-                            <a href="<?= APP_URL ?>documentacao/lp" class="nav-item nav-subitem<?= isActive('documentacao/lp',$pagina_atual) ?>">LP</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_lc')): ?>
-                            <a href="<?= APP_URL ?>documentacao/lc" class="nav-item nav-subitem<?= (strpos($pagina_atual,'documentacao/lc')===0) ? ' active' : '' ?>">Licenças (LC, LA, LR, LCEC)</a>
-                        <?php endif; ?>
-                        <?php if (podeAcessar('doc_cht')): ?>
-                            <a href="<?= APP_URL ?>documentacao/cht" class="nav-item nav-subitem<?= isActive('documentacao/cht',$pagina_atual) ?>">CHT</a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-            <a href="<?= APP_URL ?>minhas-assinaturas" class="nav-item<?= isActive('minhas-assinaturas',$pagina_atual) ?>" data-label="Minhas assinaturas">
-                <i class="fa-solid fa-file-signature"></i>
-                <span class="nav-text">Minhas assinaturas</span>
-            </a>
-        <?php else: ?>
-            <a href="<?= APP_URL ?>minhas-assinaturas" class="nav-item<?= isActive('minhas-assinaturas',$pagina_atual) ?>" data-label="Minhas assinaturas">
-                <i class="fa-solid fa-file-signature"></i>
-                <span class="nav-text">Minhas assinaturas</span>
+                    <?php if (podeAcessar('vistorias')): ?>
+                                            <a href="<?= APP_URL ?>vistorias" class="nav-item<?= (isActive('vistorias',$pagina_atual) || (strpos($pagina_atual,'vistorias')===0 && strpos($pagina_atual,'vistorias/manual')===false && strpos($pagina_atual,'vistorias/aprovacao')===false && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false)) ? ' active' : '' ?>" data-label="Vistorias Técnicas"><i class="fa-solid fa-clipboard-check"></i><span class="nav-text">Vistorias Técnicas</span></a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('relatorios_aprovacao')): ?>
+                        <a href="<?= APP_URL ?>documentacao/aprovacao_relatorios" class="nav-item<?= isActive('documentacao/aprovacao_relatorios',$pagina_atual) ?>" data-label="Aprovação de Vistorias"><i class="fa-solid fa-check-double"></i><span class="nav-text">Aprovação de Vistorias</span></a>
+                    <?php endif; ?>
+        <?php endif; ?>
+<!-- 2. OPERAÇÃO NAVAL (documentos e certificados) -->
+        <?php
+        $temModelosEstatutarios = podeAcessar('documentacao') || podeAcessar('doc_csn') || podeAcessar('doc_cnbl') || podeAcessar('doc_cnarq') || podeAcessar('doc_nar') || podeAcessar('doc_lp') || podeAcessar('doc_lc') || podeAcessar('doc_cht');
+        $temDocumentosGrupo = podeAcessar('certificados') || podeAcessar('vencimentos_certificados') || podeAcessar('documentos_vencidos') || $temModelosEstatutarios;
+        ?>
+        
+        <?php if (podeAcessar('documentos')): ?>
+            <a href="<?= APP_URL ?>documentos" class="nav-item<?= isActive('documentos',$pagina_atual) ?>" data-label="Documentos">
+                <i class="fa-solid fa-folder-open"></i>
+                <span class="nav-text">Documentos</span>
             </a>
         <?php endif; ?>
+        <?php if (podeAcessar('certificados')): ?>
+            <a href="<?= APP_URL ?>certificados" class="nav-item<?= isActive('certificados',$pagina_atual) ?>" data-label="Certificados">
+                <i class="fa-solid fa-award"></i>
+                <span class="nav-text">Certificados</span>
+            </a>
+        <?php endif; ?>
+        <?php if (podeAcessar('vencimentos_certificados')): ?>
+            <a href="<?= APP_URL ?>certificados/vencimentos" class="nav-item<?= isActive('certificados/vencimentos',$pagina_atual) ?>" data-label="Vencimentos Navais">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span class="nav-text">Vencimentos Navais</span>
+            </a>
+        <?php endif; ?>
+        <?php if (podeAcessar('documentos_vencidos')): ?>
+            <?php $totalBadgeDocsVenc = function_exists('obterTotalDocumentosVencidos') ? obterTotalDocumentosVencidos($pdo) : 0; ?>
+            <a href="<?= APP_URL ?>documentos-vencidos" class="nav-item<?= (strpos($pagina_atual,'documentos-vencidos')===0) ? ' active' : '' ?>" data-label="Documentos Vencidos">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i>
+                <span class="nav-text">Documentos Vencidos</span>
+                <?php if ($totalBadgeDocsVenc > 0): ?>
+                    <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.68rem; padding: 0.22rem 0.5rem; font-weight: 700;"><?= $totalBadgeDocsVenc ?></span>
+                <?php endif; ?>
+            </a>
+        <?php endif; ?>
+        <?php if ($temModelosEstatutarios): ?>
+            <div class="nav-group">
+                <a href="#" class="nav-item<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' active' : '' ?>" data-label="Modelos Estatutários" onclick="this.parentElement.querySelector('.nav-submenu').classList.toggle('open');this.querySelector('.nav-chevron')?.classList.toggle('rotated');return false;">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <span class="nav-text">Modelos Estatutários</span>
+                    <i class="fa-solid fa-chevron-down nav-chevron<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' rotated' : '' ?>"></i>
+                </a>
+                <div class="nav-submenu<?= (strpos($pagina_atual,'documentacao')===0 && strpos($pagina_atual,'documentacao/aprovacao_relatorios')===false) ? ' open' : '' ?>">
+                    <?php if (podeAcessar('doc_csn')): ?>
+                        <a href="<?= APP_URL ?>documentacao/certificados" class="nav-item nav-subitem<?= isActive('documentacao/certificados',$pagina_atual) ?>">Certificados (CSN)</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_cnbl')): ?>
+                        <a href="<?= APP_URL ?>documentacao/cnbl" class="nav-item nav-subitem<?= isActive('documentacao/cnbl',$pagina_atual) ?>">CNBL</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_cnarq')): ?>
+                        <a href="<?= APP_URL ?>documentacao/cnarq" class="nav-item nav-subitem<?= isActive('documentacao/cnarq',$pagina_atual) ?>">CNARQ</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_nar')): ?>
+                        <a href="<?= APP_URL ?>documentacao/nar" class="nav-item nav-subitem<?= (strpos($pagina_atual,'documentacao/nar')===0) ? ' active' : '' ?>">Notas de Arqueação (NAR)</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_lp')): ?>
+                        <a href="<?= APP_URL ?>documentacao/lp" class="nav-item nav-subitem<?= isActive('documentacao/lp',$pagina_atual) ?>">LP</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_lc')): ?>
+                        <a href="<?= APP_URL ?>documentacao/lc" class="nav-item nav-subitem<?= (strpos($pagina_atual,'documentacao/lc')===0) ? ' active' : '' ?>">Licenças (LC, LA, LR, LCEC)</a>
+                    <?php endif; ?>
+                    <?php if (podeAcessar('doc_cht')): ?>
+                        <a href="<?= APP_URL ?>documentacao/cht" class="nav-item nav-subitem<?= isActive('documentacao/cht',$pagina_atual) ?>">CHT</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+        <a href="<?= APP_URL ?>minhas-assinaturas" class="nav-item<?= isActive('minhas-assinaturas',$pagina_atual) ?>" data-label="Minhas assinaturas">
+            <i class="fa-solid fa-file-signature"></i>
+            <span class="nav-text">Minhas assinaturas</span>
+        </a>
 
-        <!-- 3. ENGENHARIA & CAPITANIA (Projetos e órgãos reguladores) -->
-        <?php if (podeAcessar('analise_planos') || podeAcessar('protocolos_documentais') || podeAcessar('configuracoes_normam202')): ?>
+        <!-- 3. ENGENHARIA & CAPITANIA -->
+        <?php if (podeAcessar('protocolos_documentais') || podeAcessar('analise_planos') || podeAcessar('configuracoes_normam202')): ?>
             <div class="nav-group-label">ENGENHARIA & CAPITANIA</div>
-            <?php if (podeAcessar('analise_planos')): ?>
-                <a href="<?= APP_URL ?>analises-planos" class="nav-item<?= ($pagina_atual === 'analises-planos' || (strpos($pagina_atual, 'analises-planos/') === 0 && strpos($pagina_atual, 'analises-planos/referencias') !== 0)) ? ' active' : '' ?>" data-label="Análise de Planos">
-                    <i class="fa-solid fa-drafting-compass"></i>
-                    <span class="nav-text">Análise de Planos</span>
-                </a>
-            <?php endif; ?>
-            <?php if (podeAcessar('analise_planos') || podeAcessar('configuracoes_normam202')): ?>
-                <a href="<?= APP_URL ?>analises-planos/referencias" class="nav-item<?= strpos($pagina_atual, 'analises-planos/referencias') === 0 ? ' active' : '' ?>" data-label="Banco NORMAM">
-                    <i class="fa-solid fa-book-bookmark"></i>
-                    <span class="nav-text">Banco NORMAM</span>
-                </a>
-            <?php endif; ?>
             <?php if (podeAcessar('protocolos_documentais')): ?>
-                <a href="<?= APP_URL ?>protocolos" class="nav-item<?= (strpos($pagina_atual,'protocolos')===0 && strpos($pagina_atual,'protocolos/configuracoes')!==0)?' active':'' ?>" data-label="Protocolos documentais">
+                <a href="<?= APP_URL ?>protocolos" class="nav-item<?= (strpos($pagina_atual,'protocolos')===0 && strpos($pagina_atual,'protocolos/configuracoes')!==0 && strpos($pagina_atual,'protocolos/manual')!==0)?' active':'' ?>" data-label="Protocolos documentais">
                     <i class="fa-solid fa-folder-tree"></i>
                     <span class="nav-text">Protocolos & Dossiês</span>
                 </a>
@@ -212,21 +207,33 @@ if (!function_exists('isActive')) {
                     </a>
                 <?php endif; ?>
             <?php endif; ?>
-        <?php endif; ?>
-
-        <!-- 4. CADASTROS NAVAIS -->
-        <?php if (podeAcessar('embarcacoes') || podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes')): ?>
-            <div class="nav-group-label">CADASTROS</div>
-            <?php if (podeAcessar('embarcacoes')): ?>
-                <a href="<?= APP_URL ?>embarcacoes" class="nav-item<?= isActive('embarcacoes',$pagina_atual) ?>" data-label="Embarcações">
-                    <i class="fa-solid fa-ship"></i>
-                    <span class="nav-text">Embarcações</span>
+            <?php if (podeAcessar('analise_planos')): ?>
+                <a href="<?= APP_URL ?>analises-planos" class="nav-item<?= ($pagina_atual === 'analises-planos' || (strpos($pagina_atual, 'analises-planos/') === 0 && strpos($pagina_atual, 'analises-planos/referencias') !== 0 && strpos($pagina_atual, 'analises-planos/manual') !== 0)) ? ' active' : '' ?>" data-label="Análise de Planos">
+                    <i class="fa-solid fa-drafting-compass"></i>
+                    <span class="nav-text">Análise de Planos</span>
                 </a>
             <?php endif; ?>
+            <?php if (podeAcessar('analise_planos') || podeAcessar('configuracoes_normam202')): ?>
+                <a href="<?= APP_URL ?>analises-planos/referencias" class="nav-item<?= strpos($pagina_atual, 'analises-planos/referencias') === 0 ? ' active' : '' ?>" data-label="Banco NORMAM">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span class="nav-text">Banco NORMAM</span>
+                </a>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <!-- 4. CADASTROS -->
+        <?php if (podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes') || podeAcessar('embarcacoes')): ?>
+            <div class="nav-group-label">CADASTROS</div>
             <?php if (podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes')): ?>
                 <a href="<?= APP_URL ?>clientes" class="nav-item<?= (strpos($pagina_atual,'clientes')===0 || strpos($pagina_atual,'armadores')===0 || strpos($pagina_atual,'proprietarios')===0 || strpos($pagina_atual,'despachantes')===0)?' active':'' ?>" data-label="Clientes e Armadores">
                     <i class="fa-solid fa-users-gear"></i>
                     <span class="nav-text">Clientes & Armadores</span>
+                </a>
+            <?php endif; ?>
+            <?php if (podeAcessar('embarcacoes')): ?>
+                <a href="<?= APP_URL ?>embarcacoes" class="nav-item<?= isActive('embarcacoes',$pagina_atual) ?>" data-label="Embarcações">
+                    <i class="fa-solid fa-ship"></i>
+                    <span class="nav-text">Embarcações</span>
                 </a>
             <?php endif; ?>
         <?php endif; ?>
@@ -261,7 +268,56 @@ if (!function_exists('isActive')) {
             </a>
         <?php endif; ?>
 
-        <!-- 7. COMUNICAÇÃO & PORTAL (Substituição profissional ao termo 'WORKSPACE') -->
+        <!-- 7. RH / EQUIPE & MANUAIS -->
+        <?php
+        $cargoSidebar = getCargo();
+        $isAdminOuSecSidebar = in_array($cargoSidebar, ['ADMIN', 'SECRETARIA'], true);
+        $podeVerFuncionarios = podeAcessar('usuarios');
+        $podeVerLicencasRh = $isAdminOuSecSidebar || podeAcessar('usuarios') || temPerfil('VISTORIADOR') || temPerfil('ANALISTA');
+        $podeVerFiliais = $isAdminOuSecSidebar || podeAcessar('configuracoes') || podeAcessar('rh_licencas');
+        $podeVerManualVistoriador = $isAdminOuSecSidebar || temPerfil('VISTORIADOR');
+        $podeVerManualAnalista = $isAdminOuSecSidebar || temPerfil('ANALISTA');
+        $podeVerManualProtocolos = $isAdminOuSecSidebar || podeAcessar('protocolos_documentais');
+        $temRhGrupo = $podeVerFuncionarios || $podeVerLicencasRh || $podeVerFiliais || $podeVerManualVistoriador || $podeVerManualAnalista || $podeVerManualProtocolos;
+        $rhGrupoAtivo = strpos($pagina_atual, 'usuarios') === 0
+            || strpos($pagina_atual, 'rh/') === 0
+            || isActive('configuracoes/financeiro', $pagina_atual) !== ''
+            || strpos($pagina_atual, 'vistorias/manual') === 0
+            || strpos($pagina_atual, 'analises-planos/manual') === 0
+            || strpos($pagina_atual, 'protocolos/manual') === 0;
+        ?>
+        <?php if ($temRhGrupo): ?>
+            <div class="nav-group-label">RH / EQUIPE</div>
+            <div class="nav-group">
+                <a href="#" class="nav-item<?= $rhGrupoAtivo ? ' active' : '' ?>" data-label="RH e Equipe" onclick="this.parentElement.querySelector('.nav-submenu').classList.toggle('open');this.querySelector('.nav-chevron')?.classList.toggle('rotated');return false;">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                    <span class="nav-text">Equipe, Licenças & Manuais</span>
+                    <i class="fa-solid fa-chevron-down nav-chevron<?= $rhGrupoAtivo ? ' rotated' : '' ?>"></i>
+                </a>
+                <div class="nav-submenu<?= $rhGrupoAtivo ? ' open' : '' ?>">
+                    <?php if ($podeVerFuncionarios): ?>
+                        <a href="<?= APP_URL ?>usuarios" class="nav-item nav-subitem<?= strpos($pagina_atual,'usuarios')===0 ? ' active' : '' ?>">Funcionários & Cargos</a>
+                    <?php endif; ?>
+                    <?php if ($podeVerLicencasRh): ?>
+                        <a href="<?= APP_URL ?>rh/licencas" class="nav-item nav-subitem<?= strpos($pagina_atual,'rh/licencas')===0 ? ' active' : '' ?>">Licenças Profissionais</a>
+                    <?php endif; ?>
+                    <?php if ($podeVerFiliais): ?>
+                        <a href="<?= APP_URL ?>rh/unidades" class="nav-item nav-subitem<?= strpos($pagina_atual,'rh/unidades')===0 ? ' active' : '' ?>">Unidades / Filiais</a>
+                    <?php endif; ?>
+                    <?php if ($podeVerManualVistoriador): ?>
+                        <a href="<?= APP_URL ?>vistorias/manual" class="nav-item nav-subitem<?= strpos($pagina_atual,'vistorias/manual')===0 ? ' active' : '' ?>">Manual do Vistoriador</a>
+                    <?php endif; ?>
+                    <?php if ($podeVerManualAnalista): ?>
+                        <a href="<?= APP_URL ?>analises-planos/manual" class="nav-item nav-subitem<?= strpos($pagina_atual,'analises-planos/manual')===0 ? ' active' : '' ?>">Manual do Analista</a>
+                    <?php endif; ?>
+                    <?php if ($podeVerManualProtocolos): ?>
+                        <a href="<?= APP_URL ?>protocolos/manual" class="nav-item nav-subitem<?= strpos($pagina_atual,'protocolos/manual')===0 ? ' active' : '' ?>">Manual de Protocolos</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- 8. COMUNICAÇÃO & PORTAL -->
         <?php if (podeAcessar('gestao_acessos_portal') || podeAcessar('portal_clientes') || podeAcessar('emails')): ?>
             <div class="nav-group-label">COMUNICAÇÃO & PORTAL</div>
             <?php if (podeAcessar('gestao_acessos_portal') || podeAcessar('portal_clientes')): ?>
@@ -309,41 +365,11 @@ if (!function_exists('isActive')) {
             </div>
         <?php endif; ?>
 
-        <!-- MANUAIS & GUIAS OPERACIONAIS (Acesso filtrado estritamente por cargo) -->
-        <?php
-        $cargoSidebar = getCargo();
-        $isAdminOuSecSidebar = in_array($cargoSidebar, ['ADMIN', 'SECRETARIA'], true);
-        $podeVerManualVistoriador = $isAdminOuSecSidebar || $cargoSidebar === 'VISTORIADOR';
-        $podeVerManualAnalista = $isAdminOuSecSidebar || $cargoSidebar === 'ANALISTA';
-        $podeVerManualProtocolos = $isAdminOuSecSidebar || podeAcessar('protocolos_documentais');
-        ?>
-        <?php if ($podeVerManualVistoriador || $podeVerManualAnalista || $podeVerManualProtocolos): ?>
-            <div class="nav-group-label">MANUAIS & GUIAS</div>
-            <?php if ($podeVerManualVistoriador): ?>
-                <a href="<?= APP_URL ?>vistorias/manual" class="nav-item<?= (strpos($pagina_atual, 'vistorias/manual') === 0) ? ' active' : '' ?>" data-label="Manual do Vistoriador">
-                    <i class="fa-solid fa-clipboard-user"></i>
-                    <span class="nav-text">Manual do Vistoriador</span>
-                </a>
-            <?php endif; ?>
-            <?php if ($podeVerManualAnalista): ?>
-                <a href="<?= APP_URL ?>analises-planos/manual" class="nav-item<?= (strpos($pagina_atual, 'analises-planos/manual') === 0) ? ' active' : '' ?>" data-label="Manual do Analista">
-                    <i class="fa-solid fa-book-open-reader"></i>
-                    <span class="nav-text">Manual do Analista</span>
-                </a>
-            <?php endif; ?>
-            <?php if ($podeVerManualProtocolos): ?>
-                <a href="<?= APP_URL ?>protocolos/manual" class="nav-item<?= (strpos($pagina_atual, 'protocolos/manual') === 0) ? ' active' : '' ?>" data-label="Manual de Protocolos">
-                    <i class="fa-solid fa-folder-open"></i>
-                    <span class="nav-text">Manual de Protocolos</span>
-                </a>
-            <?php endif; ?>
-        <?php endif; ?>
-
-        <!-- 9. CONFIGURAÇÕES -->
-        <?php if (podeAcessar('configuracoes') || podeAcessar('usuarios') || podeAcessar('configuracoes_normam202')): ?>
+        <!-- 9. ADMINISTRAÇÃO / CONFIGURAÇÕES -->
+        <?php if (podeAcessar('configuracoes') || podeAcessar('usuarios') || podeAcessar('configuracoes_normam202') || temPerfil('ADMIN') || temPerfil('SECRETARIA') || podeAcessar('auditoria')): ?>
             <div class="nav-group-label">CONFIGURAÇÕES</div>
             <?php if (podeAcessar('configuracoes') || podeAcessar('usuarios')): ?>
-                <a href="<?= APP_URL ?>configuracoes" class="nav-item<?= (strpos($pagina_atual,'configuracoes')===0 && strpos($pagina_atual,'configuracoes/normam202')!==0 || strpos($pagina_atual,'usuarios')===0) ? ' active' : '' ?>" data-label="Configurações">
+                <a href="<?= APP_URL ?>configuracoes" class="nav-item<?= (strpos($pagina_atual,'configuracoes')===0 && strpos($pagina_atual,'configuracoes/normam202')!==0 && strpos($pagina_atual,'configuracoes/financeiro')!==0) ? ' active' : '' ?>" data-label="Configurações">
                     <i class="fa-solid fa-sliders"></i>
                     <span class="nav-text">Configurações</span>
                 </a>

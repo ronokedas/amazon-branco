@@ -2752,6 +2752,50 @@ table td strong { color: var(--erp-text) !important; }
     box-shadow: 0 8px 20px rgba(11, 155, 112, .14);
 }
 .schedule-new-button:hover { background: #087b5c; }
+/* Botão secundário Calendário: fundo branco com texto verde-petróleo escuro.
+   NÃO usar .schedule-new-button aqui: ele força color:#fff !important e
+   deixaria o texto invisível sobre o fundo branco. */
+.schedule-cal-button {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 19px;
+    color: #0f766e;
+    background: #ffffff;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(15, 118, 110, .08);
+}
+.schedule-cal-button:hover { background: #f0fdfa; }
+/* Abas Lista / Calendário (mockup Pg Inicial do Agendamento). */
+.schedule-tabs {
+    display: inline-flex;
+    gap: 20px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: 14px;
+}
+.schedule-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 2px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    text-decoration: none;
+}
+.schedule-tabs a.active { background: transparent; color: #0f766e; border-bottom-color: #0f766e; box-shadow: none; }
+.schedule-tabs a:not(.active):hover { color: #0f172a; }
 .schedule-summary { display: grid; grid-template-columns: repeat(3, 150px); gap: 10px; margin-bottom: 16px; }
 .schedule-summary div { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; background: #fff; border: 1px solid var(--erp-border); border-radius: 10px; box-shadow: 0 2px 9px rgba(14,52,43,.025); }
 .schedule-summary span { color: var(--erp-text-muted); font-size: 11px; }
