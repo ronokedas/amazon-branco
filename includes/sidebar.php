@@ -69,8 +69,8 @@ if (!function_exists('isActive')) {
     display: none;
 }
 /* Selo oficial circular no topo (redesign global) */
-.sidebar-brand-logo{width:120px!important;height:120px!important;border-radius:50%;object-fit:contain;background:#fff;padding:5px;box-sizing:border-box;box-shadow:0 0 0 3px rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.30)}
-.sidebar-brand-icon{width:44px!important;height:44px!important;border-radius:50%;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box;box-shadow:0 0 0 2px rgba(255,255,255,.10)}
+.sidebar-brand-logo{width:120px!important;height:120px!important;object-fit:contain;background:transparent;padding:0;box-sizing:border-box;box-shadow:none}
+.sidebar-brand-icon{width:44px!important;height:44px!important;object-fit:contain;background:transparent;padding:0;box-sizing:border-box;box-shadow:none}
 .sidebar-logo-area{min-height:150px!important;padding:16px 12px!important}
 .sidebar.collapsed .sidebar-logo-area{min-height:60px!important;padding:12px 6px!important}
 .sidebar-logo-area .logo-title{justify-content:center}
