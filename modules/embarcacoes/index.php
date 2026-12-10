@@ -197,17 +197,17 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                             <div class="d-flex gap-1 justify-content-center" style="white-space: nowrap;">
                                 <?php if (podeAcessar('documentos')): ?>
                                 <a href="<?php echo APP_URL; ?>documentos?embarcacao_id=<?php echo urlencode($e['id']); ?>"
-                                   class="btn btn-primary btn-sm" title="Documentos da embarcação">
+                                   class="btn btn-primary btn-sm" title="Documentos da embarcação" aria-label="Documentos da embarcação">
                                     <i class="fas fa-folder-open"></i>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?php echo APP_URL; ?>embarcacoes/form?id=<?php echo urlencode($e['id']); ?>"
-                                   class="btn btn-secondary btn-sm" title="Editar">
+                                   class="btn btn-secondary btn-sm" title="Editar" aria-label="Editar embarcacao">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <a href="<?php echo APP_URL; ?>embarcacoes/actions?action=desativar&id=<?php echo urlencode($e['id']); ?>" 
                                    class="btn btn-danger btn-sm" 
-                                   title="Desativar"
+                                   title="Desativar" aria-label="Desativar embarcacao"
                                    onclick="return confirm('Tem certeza que deseja desativar esta embarcação?')">
                                     <i class="fas fa-ban"></i>
                                 </a>
@@ -263,13 +263,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         if ($janelaInicio > 1) {
                             echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($embarcacaoUrl(['pagina' => 1])) . '">1</a></li>';
                             if ($janelaInicio > 2) {
-                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #94a3b8;">...</li>';
+                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #64748b;">...</li>';
                             }
                         }
 
                         for ($p = $janelaInicio; $p <= $janelaFim; $p++) {
                             if ($p === $paginaAtual) {
-                                echo '<li class="paginacao-item active"><span class="paginacao-link active-link" style="background: var(--cor-primaria, #0d9488); color: #ffffff; border-color: var(--cor-primaria, #0d9488); font-weight: 700;">' . $p . '</span></li>';
+                                echo '<li class="paginacao-item active"><span class="paginacao-link active-link" style="background: var(--cor-primaria, #0f766e); color: #ffffff; border-color: var(--cor-primaria, #0f766e); font-weight: 700;">' . $p . '</span></li>';
                             } else {
                                 echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($embarcacaoUrl(['pagina' => $p])) . '">' . $p . '</a></li>';
                             }
@@ -277,7 +277,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 
                         if ($janelaFim < $totalPaginas) {
                             if ($janelaFim < $totalPaginas - 1) {
-                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #94a3b8;">...</li>';
+                                echo '<li class="paginacao-ellipsis" style="padding: 0 4px; color: #64748b;">...</li>';
                             }
                             echo '<li class="paginacao-item"><a class="paginacao-link" href="' . h($embarcacaoUrl(['pagina' => $totalPaginas])) . '">' . $totalPaginas . '</a></li>';
                         }

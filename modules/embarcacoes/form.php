@@ -173,22 +173,22 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
 }
 .tab-item.active {
     color: #fff !important;
-    background: var(--cor-destaque) !important;
+    background: #087b5c !important;
     border-radius: 6px 6px 0 0;
-    border-bottom-color: var(--cor-destaque) !important;
+    border-bottom-color: #087b5c !important;
 }
 .tab-item:hover:not(.active) {
     color: var(--cor-texto);
     background: rgba(0,0,0,0.02);
 }
 .required-star {
-    color: #e74c3c;
+    color: #c0392b;
     font-weight: bold;
     margin-left: 2px;
 }
 .tab-error-badge {
     display: none;
-    background: #e74c3c;
+    background: #c0392b;
     color: #fff;
     font-size: 0.72rem;
     font-weight: bold;
@@ -208,16 +208,16 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
     background: #fff5f5 !important;
 }
 .tab-item:not(.active).has-error .required-star {
-    color: #e74c3c;
+    color: #c0392b;
 }
 .tab-item:not(.active).has-error .tab-error-badge {
-    background: #e74c3c;
+    background: #c0392b;
     color: #fff;
 }
 /* Aba ativa com erro: NUNCA usa fundo vermelho sólido, mantém verde oficial do tema com texto branco */
 .tab-item.active.has-error {
     color: #fff !important;
-    background: var(--cor-destaque) !important;
+    background: #087b5c !important;
     border-bottom: 3px solid #ff7675 !important;
 }
 .tab-item.active .required-star {
@@ -234,7 +234,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
     box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2) !important;
 }
 .mensagem-erro, .field-error {
-    color: #e74c3c;
+    color: #c0392b;
     font-size: 0.8rem;
     margin-top: 4px;
     display: block;
@@ -304,7 +304,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
     font-size: 0.8rem;
     font-weight: 700;
     background: rgba(9, 155, 112, 0.12);
-    color: var(--cor-destaque);
+    color: #047857;
     border: 1px solid rgba(9, 155, 112, 0.24);
 }
 .motor-card {
@@ -333,7 +333,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
     border-radius: 999px;
     font-size: 0.82rem;
     font-weight: 700;
-    background: var(--cor-destaque);
+    background: #047857;
     color: #ffffff;
 }
 .motor-posicao-chips {
@@ -357,12 +357,12 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
 .motor-chip.is-active {
     border-color: var(--cor-destaque);
     background: rgba(9, 155, 112, 0.12);
-    color: var(--cor-destaque);
+    color: #047857;
 }
 .btn-remover-motor {
     border: 1px solid #fecaca;
     background: #fef2f2;
-    color: #dc2626;
+    color: #b91c1c;
     border-radius: 6px;
     padding: 4px 10px;
     font-size: 0.78rem;
@@ -423,10 +423,28 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
     .test-data-controls { grid-template-columns: 1fr; }
     .test-data-controls .btn { width: 100%; }
 }
+/* === Cadastro de Embarcações — aparência conforme referência (CADASTROEMBARCACAO) === */
+.emb-sec-title { margin: 22px 0 12px; font-size: 1.02rem; color: #047857; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.emb-sec-title:first-child { margin-top: 0; }
+.emb-sec-hr { border: 0; border-top: 1px solid var(--cor-borda); margin: 0 0 16px; }
+.emb-info-box { margin-bottom: 18px; padding: 12px 16px; background: rgba(9, 155, 112, 0.05); border: 1px solid rgba(9, 155, 112, 0.2); border-radius: 8px; font-size: 0.88rem; color: var(--cor-texto); }
+.emb-info-box i { color: var(--cor-destaque); margin-right: 6px; }
+.emb-resumo { border: 1px solid var(--cor-borda); border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.emb-resumo__titulo { display: block; font-weight: 700; font-size: 0.9rem; color: var(--cor-texto); margin-bottom: 10px; }
+.emb-resumo__linha { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid #e2e8f0; font-size: 0.88rem; }
+.emb-resumo__linha:first-of-type { border-top: 0; }
+.emb-resumo__linha span:first-child { color: var(--cor-texto-secundario); }
+.emb-resumo__linha b { color: var(--cor-texto); font-weight: 700; white-space: nowrap; }
+.emb-resumo__chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.emb-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: rgba(9, 155, 112, 0.1); color: #047857; border: 1px solid rgba(9, 155, 112, 0.25); }
+.emb-resumo-input { background: #fff; color: var(--cor-texto); } /* editável: sincroniza nos dois sentidos com Características Principais */
+.motor-card--adicionado { border-style: dashed; border-width: 2px; background: #fbfdff; }
+.motor-adicionado-tag { font-size: 0.72rem; font-weight: 600; color: var(--cor-texto-secundario); }
+@media (max-width: 767px) { .emb-resumo__linha { flex-direction: column; gap: 2px; } }
 </style>
 
 <div class="conteudo-principal">
-    <div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card" style="max-width: 1080px; margin: 0 auto;">
         <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h3 style="color: var(--cor-destaque); margin: 0;">
                 <i class="fas <?php echo $isEdicao ? 'fa-edit' : 'fa-plus-circle'; ?>"></i>
@@ -443,11 +461,11 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
             <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; padding: 14px 18px; border-radius: 8px; background: rgba(9, 155, 112, 0.08); border-left: 4px solid var(--cor-destaque);">
                 <i class="fas fa-certificate" style="font-size: 1.5rem; color: var(--cor-destaque); margin-top: 3px;"></i>
                 <div>
-                    <strong style="color: var(--cor-destaque); font-size: 0.96rem; display: block; margin-bottom: 4px;">
+                    <strong style="color: #047857; font-size: 0.96rem; display: block; margin-bottom: 4px;">
                         Padrão de Qualidade ISO 9001:2015 & NORMAM
                     </strong>
                     <span style="font-size: 0.88rem; color: var(--cor-texto-secundario); line-height: 1.45; display: block;">
-                        Para garantir que a embarcação fique imediatamente apta para emissão de propostas comerciais, agendamentos, vistorias e certificados, todos os campos com <strong style="color: #e74c3c;">*</strong> são de preenchimento obrigatório pelo Sistema de Gestão da Qualidade (incluindo dimensões principais, propulsão e arqueação).
+                        Para garantir que a embarcação fique imediatamente apta para emissão de propostas comerciais, agendamentos, vistorias e certificados, todos os campos com <strong style="color: #c0392b;">*</strong> são de preenchimento obrigatório pelo Sistema de Gestão da Qualidade (incluindo dimensões principais, propulsão e arqueação).
                     </span>
                 </div>
             </div>
@@ -498,12 +516,16 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                         Dados Gerais <span class="required-star">*</span>
                         <span class="tab-error-badge"></span>
                     </li>
-                    <li class="tab-item" data-tab="tab-tecnicos" onclick="openTab('tab-tecnicos', this)">
-                        Dados Técnicos e Propulsão
+                    <li class="tab-item" data-tab="tab-principais" onclick="openTab('tab-principais', this)">
+                        Características Principais
                         <span class="tab-error-badge"></span>
                     </li>
-                    <li class="tab-item" data-tab="tab-dimensoes" onclick="openTab('tab-dimensoes', this)">
-                        Arqueação e Dimensões
+                    <li class="tab-item" data-tab="tab-propulsao" onclick="openTab('tab-propulsao', this)">
+                        Propulsão
+                        <span class="tab-error-badge"></span>
+                    </li>
+                    <li class="tab-item" data-tab="tab-arqueacao" onclick="openTab('tab-arqueacao', this)">
+                        Requisitos de Arqueação
                         <span class="tab-error-badge"></span>
                     </li>
                     <li class="tab-item" data-tab="tab-engenharia" onclick="openTab('tab-engenharia', this)">
@@ -564,8 +586,27 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="ano"><i class="fas fa-calendar"></i> Ano de Construção</label>
-                            <input type="number" id="ano" name="ano" min="1900" max="2099" value="<?php echo h($embarcacao['ano'] ?? ''); ?>">
+                            <label for="tipo_servico"><i class="fas fa-briefcase"></i> Tipo de Serviço</label>
+                            <select id="tipo_servico" name="tipo_servico">
+                                <?php echo renderSelectOptions($tipos_servico, $embarcacao['tipo_servico'] ?? ''); ?>
+                            </select>
+                            <small class="text-muted">Ex.: Transporte de Cargas, Pesca, Turismo.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="tipo_navegacao"><i class="fas fa-compass"></i> Tipo de Navegação</label>
+                            <select id="tipo_navegacao" name="tipo_navegacao">
+                                <?php echo renderSelectOptions($tipos_navegacao, $embarcacao['tipo_navegacao'] ?? ''); ?>
+                            </select>
+                            <small class="text-muted">Ex.: Navegação Interior, Mar Aberto.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="area_navegacao"><i class="fas fa-map"></i> Área de Navegação</label>
+                            <select id="area_navegacao" name="area_navegacao">
+                                <?php echo renderSelectOptions($areas_navegacao, $embarcacao['area_navegacao'] ?? ''); ?>
+                            </select>
                         </div>
                     </div>
 
@@ -577,21 +618,35 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             </select>
                         </div>
                         <div class="form-group">
+                            <label for="material_casco"><i class="fas fa-layer-group"></i> Material do Casco</label>
+                            <select id="material_casco" name="material_casco">
+                                <?php echo renderSelectOptions($materiais_casco, $embarcacao['material_casco'] ?? ''); ?>
+                            </select>
+                            <small class="text-muted">Selecione o material do casco.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="ano"><i class="fas fa-calendar"></i> Ano de Construção</label>
+                            <input type="number" id="ano" name="ano" min="1900" max="2099" placeholder="Ex.: 2000" value="<?php echo h($embarcacao['ano'] ?? ''); ?>">
+                        </div>
+                        <div class="form-group">
                             <label for="numero_inscricao"><i class="fas fa-id-card"></i> Número de Inscrição</label>
-                            <input type="text" id="numero_inscricao" name="numero_inscricao" maxlength="80" autocomplete="new-password" aria-autocomplete="none" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore value="<?php echo h($embarcacao['numero_inscricao'] ?? ''); ?>">
+                            <input type="text" id="numero_inscricao" name="numero_inscricao" maxlength="80" autocomplete="new-password" aria-autocomplete="none" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Ex.: 000000-0" value="<?php echo h($embarcacao['numero_inscricao'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="indicativo_chamada"><i class="fas fa-satellite-dish"></i> Indicativo de Chamada</label>
-                            <input type="text" id="indicativo_chamada" name="indicativo_chamada" maxlength="80" value="<?php echo h($embarcacao['indicativo_chamada'] ?? ''); ?>">
+                            <input type="text" id="indicativo_chamada" name="indicativo_chamada" maxlength="80" placeholder="Ex.: PY1234" value="<?php echo h($embarcacao['indicativo_chamada'] ?? ''); ?>">
                         </div>
                     </div>
                     
                     <div class="form-group">
                         <label for="observacoes"><i class="fas fa-sticky-note"></i> Observacoes</label>
-                        <textarea id="observacoes" name="observacoes" rows="3"><?php echo h($embarcacao['observacoes'] ?? ''); ?></textarea>
+                        <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex.: Embarcação em operação regular; anotações da vistoria."><?php echo h($embarcacao['observacoes'] ?? ''); ?></textarea>
                     </div>
 
                     <div class="form-group" style="border: 1px solid var(--cor-borda); border-radius: 10px; padding: 14px; background: rgba(9,155,112,.04);">
@@ -611,8 +666,10 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     </div>
                 </div>
 
-                <!-- TAB: DADOS TECNICOS -->
-                <div id="tab-tecnicos" class="tab-pane">
+                <!-- TAB: PROPULSÃO -->
+                <div id="tab-propulsao" class="tab-pane">
+                    <h3 class="emb-sec-title"><i class="fas fa-cogs"></i> Características de Propulsão</h3>
+                    <hr class="emb-sec-hr">
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="possui_propulsao" style="font-weight:bold; color:var(--cor-destaque);">
@@ -629,13 +686,6 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                 <option value="0" <?php echo ($propVal === 0) ? 'selected' : ''; ?>>NÃO (Sem propulsão - Balsa/Flutuante)</option>
                             </select>
                             <small class="text-muted">Campo obrigatório. Define validade de certificados (NORMAM-201/202) e aplicação de pacotes comerciais (Balsa R$ 7.525 vs Propulsada R$ 8.200).</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="material_casco"><i class="fas fa-layer-group"></i> Material do Casco</label>
-                            <select id="material_casco" name="material_casco">
-                                <?php echo renderSelectOptions($materiais_casco, $embarcacao['material_casco'] ?? ''); ?>
-                            </select>
-                            <small class="text-muted">Material predominante da estrutura do casco da embarcação.</small>
                         </div>
                     </div>
 
@@ -656,7 +706,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             <div class="motor-card__header">
                                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                     <span class="motor-card__badge">
-                                        <i class="fas fa-cog"></i> Motor <span class="motor-ordem"><?php echo h($ordemVisual); ?></span>
+                                        <i class="fas fa-cog"></i> Motor <span class="motor-ordem"><?php echo h($ordemVisual); ?></span><span class="motor-adicionado-tag" style="display:none;"> (Adicionado)</span>
                                     </span>
                                     <div class="motor-posicao-chips" title="Atalhos rápidos de posição do motor a bordo">
                                         <?php foreach ($posicoesChips as $chip): ?>
@@ -676,7 +726,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                 </button>
                             </div>
 
-                            <div class="grid-3">
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="<?php echo h($idFab); ?>"><i class="fas fa-industry"></i> Fabricante do Motor</label>
                                     <input type="text"
@@ -685,9 +735,9 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                            name="motores[<?php echo h($idxStr); ?>][fabricante]"
                                            maxlength="300"
                                            autocomplete="off"
-                                           placeholder="Ex.: Caterpillar, Scania, Cummins"
+                                           placeholder="Ex.: Caterpillar, Scania, Cummins, MWM"
                                            value="<?php echo h($motorDados['fabricante'] ?? ''); ?>">
-                                    <small class="text-muted">Marca fabricante do motor (alimenta o CSN).</small>
+                                    <small class="text-muted">Marca fabricante do motor.</small>
                                 </div>
                                 <div class="form-group">
                                     <label for="<?php echo h($idMod); ?>"><i class="fas fa-cog"></i> Modelo do Motor</label>
@@ -697,23 +747,24 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                            name="motores[<?php echo h($idxStr); ?>][modelo]"
                                            maxlength="150"
                                            autocomplete="off"
-                                           placeholder="Ex.: C18 ACERT, DS11"
+                                           placeholder="Ex.: C18 ACERT, DS11, 6CTA"
                                            value="<?php echo h($motorDados['modelo'] ?? ''); ?>">
-                                    <small class="text-muted">Modelo técnico de fábrica do equipamento.</small>
+                                    <small class="text-muted">Modelo técnico de fábrica.</small>
                                 </div>
-                                <div class="form-group">
-                                    <label for="<?php echo h($idPos); ?>"><i class="fas fa-arrows-alt-h"></i> Posição / Bordo (Opcional)</label>
-                                    <input type="text"
-                                           id="<?php echo h($idPos); ?>"
-                                           class="motor-input-posicao"
-                                           name="motores[<?php echo h($idxStr); ?>][posicao]"
-                                           maxlength="60"
-                                           autocomplete="off"
-                                           placeholder="Ex.: Boreste (BE), Bombordo (BB)"
-                                           oninput="atualizarResumoMotores(); sincronizarChipsPosicao(this);"
-                                           value="<?php echo h($posAtual); ?>">
-                                    <small class="text-muted">Diferencia os motores em embarcações multimotoras.</small>
-                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="<?php echo h($idPos); ?>"><i class="fas fa-arrows-alt-h"></i> Posição / Bordo (Opcional)</label>
+                                <input type="text"
+                                       id="<?php echo h($idPos); ?>"
+                                       class="motor-input-posicao"
+                                       name="motores[<?php echo h($idxStr); ?>][posicao]"
+                                       maxlength="60"
+                                       autocomplete="off"
+                                       placeholder="Ex.: Boreste (BE), Bombordo (BB)"
+                                       oninput="atualizarResumoMotores(); sincronizarChipsPosicao(this);"
+                                       value="<?php echo h($posAtual); ?>">
+                                <small class="text-muted">Diferencia os motores em embarcações multimotoras.</small>
                             </div>
 
                             <div class="grid-2" style="margin-bottom:0;">
@@ -743,10 +794,10 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                            maxlength="50"
                                            autocomplete="off"
                                            inputmode="decimal"
-                                           placeholder="Ex.: 450 kW"
+                                           placeholder="Ex.: 450 kW (611 HP)"
                                            oninput="atualizarResumoMotores()"
                                            value="<?php echo h($motorDados['potencia_kw'] ?? ''); ?>">
-                                    <small class="text-muted">Potência individual deste motor (somada no total do CSN).</small>
+                                    <small class="text-muted">Potência individual deste motor para cálculo do CSN.</small>
                                 </div>
                             </div>
                         </div>
@@ -769,6 +820,9 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                                 <button type="button" id="btn_adicionar_motor_topo" class="btn btn-primary btn-sm" onclick="adicionarMotorEmbarcacao()">
                                     <i class="fas fa-plus"></i> Adicionar Motor
                                 </button>
+                                <button type="button" id="btn_adicionar_motor_topo2" class="btn btn-secondary btn-sm" onclick="adicionarMotorEmbarcacao()">
+                                    <i class="fas fa-plus-circle"></i> Adicionar Outro Motor
+                                </button>
                             </div>
                         </div>
 
@@ -786,7 +840,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                         <div id="rodape_motores_acao" class="motores-resumo-footer">
                             <small id="resumo_potencia_total_texto" style="font-weight:600; color:var(--cor-texto-secundario);"></small>
                             <button type="button" id="btn_adicionar_motor_rodape" class="btn btn-secondary btn-sm" onclick="adicionarMotorEmbarcacao()">
-                                <i class="fas fa-plus-circle"></i> Adicionar Outro Motor
+                                <i class="fas fa-plus-circle"></i> Adicionar Novo Motor
                             </button>
                         </div>
 
@@ -795,28 +849,85 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                         </template>
                     </section>
 
+                </div>
+
+                <!-- TAB: CARACTERÍSTICAS PRINCIPAIS -->
+                <div id="tab-principais" class="tab-pane">
+                    <h3 class="emb-sec-title"><i class="fas fa-ruler-combined"></i> Dimensionamento Técnico e Arqueação</h3>
+                    <hr class="emb-sec-hr">
+                    <div class="emb-info-box">
+                        <i class="fas fa-ruler-combined"></i>
+                        <strong>Dimensionamento Técnico e Arqueação:</strong>
+                        Preencha as medidas e arqueação da embarcação quando disponíveis (podem ser completadas posteriormente na edição).
+                    </div>
+
                     <div class="grid-2">
                         <div class="form-group">
-                            <label for="tipo_navegacao"><i class="fas fa-compass"></i> Tipo de Navegação</label>
-                            <select id="tipo_navegacao" name="tipo_navegacao">
-                                <?php echo renderSelectOptions($tipos_navegacao, $embarcacao['tipo_navegacao'] ?? ''); ?>
-                            </select>
+                            <label for="comprimento_total">Comprimento Total (m)</label>
+                            <input type="number" step="0.01" min="0" id="comprimento_total" name="comprimento_total" placeholder="Ex.: 75,00" value="<?php echo h($embarcacao['comprimento_total'] ?? ''); ?>">
+                            <small class="text-muted">Medida de comprimento principal.</small>
                         </div>
                         <div class="form-group">
-                            <label for="area_navegacao"><i class="fas fa-map"></i> Área de Navegação</label>
-                            <select id="area_navegacao" name="area_navegacao">
-                                <?php echo renderSelectOptions($areas_navegacao, $embarcacao['area_navegacao'] ?? ''); ?>
+                            <label for="comprimento_casco">Comprimento Casco (m)</label>
+                            <input type="number" step="0.01" min="0" id="comprimento_casco" name="comprimento_casco" placeholder="Ex.: 75,00" value="<?php echo h($embarcacao['comprimento_casco'] ?? ''); ?>">
+                            <small class="text-muted">Pode suprir a ausência do C. Total.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="boca_moldada">Boca Moldada (m)</label>
+                            <input type="number" step="0.01" min="0" id="boca_moldada" name="boca_moldada" placeholder="Ex.: 21,00" value="<?php echo h($embarcacao['boca_moldada'] ?? ''); ?>">
+                            <small class="text-muted">Medida de largura principal.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="porte_bruto">Porte Bruto (t)</label>
+                            <input type="number" step="0.01" id="porte_bruto" name="porte_bruto" placeholder="Ex.: 1.500" value="<?php echo h($embarcacao['porte_bruto'] ?? ''); ?>">
+                            <small class="text-muted">Capacidade de carga / deadweight em toneladas.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="pontal_moldado">Pontal Moldado (m)</label>
+                            <input type="number" step="0.01" min="0" id="pontal_moldado" name="pontal_moldado" placeholder="Ex.: 2,50" value="<?php echo h($embarcacao['pontal_moldado'] ?? ''); ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="boca_maxima">Boca Máxima (m)</label>
+                            <input type="number" step="0.01" min="0" id="boca_maxima" name="boca_maxima" placeholder="Ex.: 21,00" value="<?php echo h($embarcacao['boca_maxima'] ?? ''); ?>">
+                            <small class="text-muted">Pode suprir a ausência da Boca Moldada.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="comprimento_lpp">Comprimento LPP (m)</label>
+                            <input type="number" step="0.01" min="0" id="comprimento_lpp" name="comprimento_lpp" placeholder="Ex.: 72,50" value="<?php echo h($embarcacao['comprimento_lpp'] ?? ''); ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="metodo_arqueacao">Método de Arqueação</label>
+                            <select id="metodo_arqueacao" name="metodo_arqueacao">
+                                <?php echo renderSelectOptions($metodos_arqueacao, $embarcacao['metodo_arqueacao'] ?? ''); ?>
                             </select>
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
-                            <label for="tipo_servico"><i class="fas fa-briefcase"></i> Atividades / Serviço</label>
-                            <select id="tipo_servico" name="tipo_servico">
-                                <?php echo renderSelectOptions($tipos_servico, $embarcacao['tipo_servico'] ?? ''); ?>
-                            </select>
+                            <label for="arqueacao_bruta">Arqueação Bruta (AB)</label>
+                            <input type="text" id="arqueacao_bruta" name="arqueacao_bruta" maxlength="50" placeholder="Ex.: 350" value="<?php echo h($embarcacao['arqueacao_bruta'] ?? ''); ?>">
+                            <small class="text-muted">Pode ser preenchido posteriormente na edição.</small>
                         </div>
+                        <div class="form-group">
+                            <label for="arqueacao_liquida">Arqueação Líquida (AL)</label>
+                            <input type="number" step="0.01" id="arqueacao_liquida" name="arqueacao_liquida" placeholder="Ex.: 200,00" value="<?php echo h($embarcacao['arqueacao_liquida'] ?? ''); ?>">
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h3 class="emb-sec-title"><i class="fas fa-box"></i> Capacidade e Operação</h3>
+                    <hr class="emb-sec-hr">
+                    <div class="grid-2">
                         <div class="form-group">
                             <label for="autorizado_carga"><i class="fas fa-box"></i> Autorizado Transporte de Carga?</label>
                             <select id="autorizado_carga" name="autorizado_carga">
@@ -830,22 +941,22 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-3">
                         <div class="form-group">
                             <label for="numero_tripulantes">Qtd Tripulantes</label>
-                            <input type="number" id="numero_tripulantes" name="numero_tripulantes" min="0" value="<?php echo h($embarcacao['numero_tripulantes'] ?? ''); ?>">
+                            <input type="number" id="numero_tripulantes" name="numero_tripulantes" min="0" placeholder="Ex.: 12" value="<?php echo h($embarcacao['numero_tripulantes'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="numero_passageiros_n1">Passageiros N1</label>
-                            <input type="number" id="numero_passageiros_n1" name="numero_passageiros_n1" min="0" value="<?php echo h($embarcacao['numero_passageiros_n1'] ?? ''); ?>">
+                            <input type="number" id="numero_passageiros_n1" name="numero_passageiros_n1" min="0" placeholder="Ex.: 100" value="<?php echo h($embarcacao['numero_passageiros_n1'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="numero_passageiros_n2">Passageiros N2</label>
-                            <input type="number" id="numero_passageiros_n2" name="numero_passageiros_n2" min="0" value="<?php echo h($embarcacao['numero_passageiros_n2'] ?? ''); ?>">
+                            <input type="number" id="numero_passageiros_n2" name="numero_passageiros_n2" min="0" placeholder="Ex.: 50" value="<?php echo h($embarcacao['numero_passageiros_n2'] ?? ''); ?>">
                         </div>
                     </div>
-                    
+
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="obs_passageiros">Obs Passageiros</label>
-                            <input type="text" id="obs_passageiros" name="obs_passageiros" maxlength="100" value="<?php echo h($embarcacao['obs_passageiros'] ?? ''); ?>">
+                            <input type="text" id="obs_passageiros" name="obs_passageiros" maxlength="100" placeholder="Ex.: Passageiros em convés aberto" value="<?php echo h($embarcacao['obs_passageiros'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="acessibilidade">Acessibilidade?</label>
@@ -856,78 +967,9 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             </select>
                         </div>
                     </div>
-                </div>
 
-                <!-- TAB: ARQUEACAO E DIMENSOES -->
-                <div id="tab-dimensoes" class="tab-pane">
-                    <div style="margin-bottom: 18px; padding: 12px 16px; background: rgba(9, 155, 112, 0.05); border: 1px solid rgba(9, 155, 112, 0.2); border-radius: 8px; font-size: 0.88rem; color: var(--cor-texto);">
-                        <i class="fas fa-ruler-combined" style="color: var(--cor-destaque); margin-right: 6px;"></i>
-                        <strong>Dimensionamento Técnico e Arqueação:</strong>
-                        Preencha as medidas e arqueação da embarcação quando disponíveis (podem ser completadas posteriormente na edição).
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="comprimento_total">Comprimento Total (m)</label>
-                            <input type="number" step="0.01" min="0" id="comprimento_total" name="comprimento_total" value="<?php echo h($embarcacao['comprimento_total'] ?? ''); ?>">
-                            <small class="text-muted">Medida de comprimento principal.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="comprimento_casco">Comprimento Casco (m)</label>
-                            <input type="number" step="0.01" min="0" id="comprimento_casco" name="comprimento_casco" value="<?php echo h($embarcacao['comprimento_casco'] ?? ''); ?>">
-                            <small class="text-muted">Pode suprir a ausência do C. Total.</small>
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="boca_moldada">Boca Moldada (m)</label>
-                            <input type="number" step="0.01" min="0" id="boca_moldada" name="boca_moldada" value="<?php echo h($embarcacao['boca_moldada'] ?? ''); ?>">
-                            <small class="text-muted">Medida de largura principal.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="boca_maxima">Boca Máxima (m)</label>
-                            <input type="number" step="0.01" min="0" id="boca_maxima" name="boca_maxima" value="<?php echo h($embarcacao['boca_maxima'] ?? ''); ?>">
-                            <small class="text-muted">Pode suprir a ausência da Boca Moldada.</small>
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="pontal_moldado">Pontal Moldado (m)</label>
-                            <input type="number" step="0.01" min="0" id="pontal_moldado" name="pontal_moldado" value="<?php echo h($embarcacao['pontal_moldado'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group">
-                            <label for="comprimento_lpp">Comprimento LPP (m)</label>
-                            <input type="number" step="0.01" min="0" id="comprimento_lpp" name="comprimento_lpp" value="<?php echo h($embarcacao['comprimento_lpp'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="arqueacao_bruta">Arqueação Bruta (AB)</label>
-                            <input type="text" id="arqueacao_bruta" name="arqueacao_bruta" maxlength="50" placeholder="Ex.: 45.20" value="<?php echo h($embarcacao['arqueacao_bruta'] ?? ''); ?>">
-                            <small class="text-muted">Pode ser preenchido posteriormente na edição.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="arqueacao_liquida">Arqueação Líquida (AL)</label>
-                            <input type="number" step="0.01" id="arqueacao_liquida" name="arqueacao_liquida" value="<?php echo h($embarcacao['arqueacao_liquida'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="metodo_arqueacao">Método de Arqueação</label>
-                            <select id="metodo_arqueacao" name="metodo_arqueacao">
-                                <?php echo renderSelectOptions($metodos_arqueacao, $embarcacao['metodo_arqueacao'] ?? ''); ?>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="local_construcao">Local de Construção</label>
-                            <input type="text" id="local_construcao" name="local_construcao" maxlength="200" value="<?php echo h($embarcacao['local_construcao'] ?? ''); ?>">
-                        </div>
-                    </div>
-
+                    <h3 class="emb-sec-title"><i class="fas fa-hard-hat"></i> Construção e Estaleiro</h3>
+                    <hr class="emb-sec-hr">
                     <div class="alert alert-info" style="margin: 16px 0;">
                         <strong>Dados de construção usados nas licenças LP e LC.</strong>
                         Eles serão reaproveitados automaticamente ao emitir esses documentos.
@@ -936,55 +978,130 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="numero_casco">Número do Casco</label>
-                            <input type="text" id="numero_casco" name="numero_casco" maxlength="100" value="<?php echo h($embarcacao['numero_casco'] ?? ''); ?>">
+                            <input type="text" id="numero_casco" name="numero_casco" maxlength="100" placeholder="Ex.: 12345" value="<?php echo h($embarcacao['numero_casco'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
-                            <label for="porte_bruto">Porte Bruto (t)</label>
-                            <input type="number" step="0.01" id="porte_bruto" name="porte_bruto" value="<?php echo h($embarcacao['porte_bruto'] ?? ''); ?>">
+                            <label for="local_construcao">Local de Construção</label>
+                            <input type="text" id="local_construcao" name="local_construcao" maxlength="200" placeholder="Ex.: Belém - PA" value="<?php echo h($embarcacao['local_construcao'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="estaleiro_nome">Estaleiro / Construtor</label>
-                            <input type="text" id="estaleiro_nome" name="estaleiro_nome" maxlength="200" value="<?php echo h($embarcacao['estaleiro_nome'] ?? ''); ?>">
+                            <input type="text" id="estaleiro_nome" name="estaleiro_nome" maxlength="200" placeholder="Ex.: Estaleiro Amazon" value="<?php echo h($embarcacao['estaleiro_nome'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="estaleiro_cpf_cnpj">CPF/CNPJ do Estaleiro</label>
-                            <input type="text" id="estaleiro_cpf_cnpj" name="estaleiro_cpf_cnpj" maxlength="20" value="<?php echo h($embarcacao['estaleiro_cpf_cnpj'] ?? ''); ?>">
+                            <input type="text" id="estaleiro_cpf_cnpj" name="estaleiro_cpf_cnpj" maxlength="20" placeholder="Ex.: 00.000.000/0001-00" value="<?php echo h($embarcacao['estaleiro_cpf_cnpj'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label for="estaleiro_endereco">Endereço do Estaleiro / Construtor</label>
-                        <textarea id="estaleiro_endereco" name="estaleiro_endereco" rows="2"><?php echo h($embarcacao['estaleiro_endereco'] ?? ''); ?></textarea>
+                        <textarea id="estaleiro_endereco" name="estaleiro_endereco" rows="2" placeholder="Ex.: Av. Arthur Bernardes, 1000 — Belém - PA"><?php echo h($embarcacao['estaleiro_endereco'] ?? ''); ?></textarea>
+                    </div>
+
+                </div>
+
+                <!-- TAB: REQUISITOS DE ARQUEAÇÃO -->
+                <div id="tab-arqueacao" class="tab-pane">
+                    <div class="emb-info-box">
+                        <i class="fas fa-ruler-combined"></i>
+                        <strong>Dimensionamento Técnico e Arqueação:</strong>
+                        Preencha as medidas e arqueação da embarcação quando disponíveis (podem ser completadas posteriormente na edição). CT, Pontal, Boca e LPP podem ser editados aqui mesmo — o valor sincroniza com Características Principais. Os demais valores em cinza são um resumo sincronizado com as outras abas.
+                    </div>
+
+                    <h3 class="emb-sec-title"><i class="fas fa-ship"></i> 1 - Características do Casco</h3>
+                    <hr class="emb-sec-hr">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="resumo_comprimento_total">Comprimento Total (CT)</label>
+                            <input type="text" id="resumo_comprimento_total" class="emb-resumo-input" inputmode="decimal" placeholder="Ex.: 71,00 m" oninput="sincronizarResumoParaOrigem(this)">
+                            <small class="text-muted">Editável aqui — sincroniza com Características Principais.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="resumo_pontal_moldado">Pontal Moldado (P)</label>
+                            <input type="text" id="resumo_pontal_moldado" class="emb-resumo-input" inputmode="decimal" placeholder="Ex.: 2,20 m" oninput="sincronizarResumoParaOrigem(this)">
+                            <small class="text-muted">Editável aqui — sincroniza com Características Principais.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="comprimento_regra">Comprimento de Regra (L)</label>
+                            <input type="number" step="0.001" min="0" id="comprimento_regra" name="comprimento_regra" placeholder="Ex.: 66,72 m" value="<?php echo h($embarcacao['comprimento_regra'] ?? ''); ?>">
+                            <small class="text-muted">Divisor legal da DPC: &lt; 24 m (Anexo 7-B págs 1 e 2) ou &ge; 24 m (págs 3 e 4).</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="resumo_boca_moldada">Boca Moldada (B)</label>
+                            <input type="text" id="resumo_boca_moldada" class="emb-resumo-input" inputmode="decimal" placeholder="Ex.: 12,50 m" oninput="sincronizarResumoParaOrigem(this)">
+                            <small class="text-muted">Editável aqui — sincroniza com Características Principais.</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="resumo_comprimento_lpp">Comprimento entre Perpendiculares (LPP)</label>
+                            <input type="text" id="resumo_comprimento_lpp" class="emb-resumo-input" inputmode="decimal" placeholder="Ex.: 69,50 m" oninput="sincronizarResumoParaOrigem(this)">
+                            <small class="text-muted">Editável aqui — sincroniza com Características Principais.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="cnarq_calado_moldado_m">Calado Moldado (H)</label>
+                            <input type="number" step="0.001" id="cnarq_calado_moldado_m" name="cnarq_calado_moldado_m" placeholder="Ex.: 1,765 m" value="<?php echo h($embarcacao['cnarq_calado_moldado_m'] ?? ''); ?>">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="comprimento_arqueacao_ca">Comprimento de Arqueação (Ca)</label>
+                            <input type="number" step="0.001" min="0" id="comprimento_arqueacao_ca" name="comprimento_arqueacao_ca" placeholder="Ex.: 66,72 m" value="<?php echo h($embarcacao['comprimento_arqueacao_ca'] ?? ''); ?>">
+                            <small class="text-muted">Extensão entre os limites do convés para cálculo do volume V1.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="cnarq_data_quilha">Batimento de Quilha</label>
+                            <input type="text" id="cnarq_data_quilha" name="cnarq_data_quilha" maxlength="50" placeholder="Ex: 2020 ou 09/02/2026" value="<?php echo h($embarcacao['cnarq_data_quilha'] ?? ''); ?>">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="emb-resumo">
+                            <strong class="emb-resumo__titulo">Calado Leve</strong>
+                            <div class="emb-resumo__linha"><span>Avante (AV)</span><b id="resumo_calado_leve_av">—</b></div>
+                            <div class="emb-resumo__linha"><span>A Ré (AR)</span><b id="resumo_calado_leve_ar">—</b></div>
+                            <div class="emb-resumo__linha"><span>Médio</span><b id="resumo_calado_leve_med">—</b></div>
+                        </div>
+                        <div class="emb-resumo">
+                            <strong class="emb-resumo__titulo">Calado Carregado</strong>
+                            <div class="emb-resumo__linha"><span>Avante (AV)</span><b id="resumo_calado_carregado_av">—</b></div>
+                            <div class="emb-resumo__linha"><span>A Ré (AR)</span><b id="resumo_calado_carregado_ar">—</b></div>
+                            <div class="emb-resumo__linha"><span>Médio</span><b id="resumo_calado_carregado_med">—</b></div>
+                        </div>
+                    </div>
+
+                    <h3 class="emb-sec-title"><i class="fas fa-calculator"></i> 2 - Características Calculadas</h3>
+                    <hr class="emb-sec-hr">
+                    <div class="grid-2">
+                        <div class="emb-resumo">
+                            <strong class="emb-resumo__titulo">Deslocamentos</strong>
+                            <div class="emb-resumo__linha"><span>Carregado</span><b id="resumo_deslocamento_carregado">—</b></div>
+                            <div class="emb-resumo__linha"><span>Leve</span><b id="resumo_deslocamento_leve">—</b></div>
+                            <div class="emb-resumo__linha"><span>Porte Bruto</span><b id="resumo_porte_bruto">—</b></div>
+                        </div>
+                        <div class="emb-resumo">
+                            <strong class="emb-resumo__titulo">Volumes e Espaços</strong>
+                            <div class="emb-resumo__linha"><span>Espaços Excluídos</span><b id="resumo_espacos_excluidos">—</b></div>
+                            <div class="emb-resumo__chips">
+                                <span class="emb-chip">AB = <b id="resumo_ab">—</b></span>
+                                <span class="emb-chip">AL = <b id="resumo_al">—</b></span>
+                            </div>
+                            <small class="text-muted" style="display:block;margin-top:8px;">Volumes V e Vc são apurados na emissão do CNARQ a partir dos espaços informados abaixo — o cadastro não calcula esses volumes.</small>
+                        </div>
                     </div>
 
                     <div class="alert alert-info" style="margin: 16px 0;">
                         <strong>Campos usados no PDF oficial do CNARQ.</strong>
                         Preencha estes dados para o Certificado Nacional de Arqueação sair completo.
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="cnarq_data_quilha">Data em que a quilha foi batida</label>
-                            <input type="text" id="cnarq_data_quilha" name="cnarq_data_quilha" maxlength="50" placeholder="Ex: 2026 ou 09/02/2026" value="<?php echo h($embarcacao['cnarq_data_quilha'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group">
-                            <label for="cnarq_calado_moldado_m">Calado Moldado (m)</label>
-                            <input type="number" step="0.001" id="cnarq_calado_moldado_m" name="cnarq_calado_moldado_m" value="<?php echo h($embarcacao['cnarq_calado_moldado_m'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="cnarq_data_local_arqueacao_original">Data e local da arqueação original</label>
-                            <input type="text" id="cnarq_data_local_arqueacao_original" name="cnarq_data_local_arqueacao_original" maxlength="200" placeholder="Ex: Belém - PA 08 de fevereiro de 2026" value="<?php echo h($embarcacao['cnarq_data_local_arqueacao_original'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group">
-                            <label for="cnarq_data_local_ultima_rearqueacao">Data e local da última rearqueação</label>
-                            <input type="text" id="cnarq_data_local_ultima_rearqueacao" name="cnarq_data_local_ultima_rearqueacao" maxlength="200" placeholder="Ex: x-x-x-x-x-x" value="<?php echo h($embarcacao['cnarq_data_local_ultima_rearqueacao'] ?? ''); ?>">
-                        </div>
                     </div>
 
                     <div class="grid-2">
@@ -1003,7 +1120,20 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="cnarq_espacos_excluidos_m3">Espaços excluídos (m³)</label>
-                            <input type="number" step="0.01" id="cnarq_espacos_excluidos_m3" name="cnarq_espacos_excluidos_m3" value="<?php echo h($embarcacao['cnarq_espacos_excluidos_m3'] ?? ''); ?>">
+                            <input type="number" step="0.01" id="cnarq_espacos_excluidos_m3" name="cnarq_espacos_excluidos_m3" placeholder="Ex.: 0,00" value="<?php echo h($embarcacao['cnarq_espacos_excluidos_m3'] ?? ''); ?>">
+                        </div>
+                    </div>
+
+                    <h3 class="emb-sec-title"><i class="fas fa-file-contract"></i> 3 - Arqueação</h3>
+                    <hr class="emb-sec-hr">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="cnarq_data_local_arqueacao_original">Arqueação Original — Local e Data</label>
+                            <input type="text" id="cnarq_data_local_arqueacao_original" name="cnarq_data_local_arqueacao_original" maxlength="200" placeholder="Ex.: BELÉM - PA, 05/08/2026" value="<?php echo h($embarcacao['cnarq_data_local_arqueacao_original'] ?? ''); ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="cnarq_data_local_ultima_rearqueacao">Última Arqueação — Local e Data</label>
+                            <input type="text" id="cnarq_data_local_ultima_rearqueacao" name="cnarq_data_local_ultima_rearqueacao" maxlength="200" placeholder="Ex.: BELÉM - PA, 05/08/2026" value="<?php echo h($embarcacao['cnarq_data_local_ultima_rearqueacao'] ?? ''); ?>">
                         </div>
                     </div>
                 </div>
@@ -1025,26 +1155,13 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
 
                     <div class="grid-2">
                         <div class="form-group">
-                            <label for="comprimento_regra">Comprimento de Regra — L (m)</label>
-                            <input type="number" step="0.001" min="0" id="comprimento_regra" name="comprimento_regra" value="<?php echo h($embarcacao['comprimento_regra'] ?? ''); ?>">
-                            <small class="text-muted">Divisor legal da DPC: &lt; 24 m (Anexo 7-B págs 1 e 2) ou &ge; 24 m (págs 3 e 4).</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="comprimento_arqueacao_ca">Comprimento de Arqueação — Ca (m)</label>
-                            <input type="number" step="0.001" min="0" id="comprimento_arqueacao_ca" name="comprimento_arqueacao_ca" value="<?php echo h($embarcacao['comprimento_arqueacao_ca'] ?? ''); ?>">
-                            <small class="text-muted">Extensão entre os limites do convés para cálculo do volume V1.</small>
-                        </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
                             <label for="contorno_co">Contorno a Meia-Nau — Co (m)</label>
-                            <input type="number" step="0.001" min="0" id="contorno_co" name="contorno_co" value="<?php echo h($embarcacao['contorno_co'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="contorno_co" name="contorno_co" placeholder="Ex.: 12,500" value="<?php echo h($embarcacao['contorno_co'] ?? ''); ?>">
                             <small class="text-muted">Contorno da seção a meia-nau da borda ao bojo (utilizado na Tabela 7-F).</small>
                         </div>
                         <div class="form-group">
                             <label for="pontal_arqueacao_h">Pontal de Arqueação — H (m)</label>
-                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_h" name="pontal_arqueacao_h" value="<?php echo h($embarcacao['pontal_arqueacao_h'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_h" name="pontal_arqueacao_h" placeholder="Ex.: 2,500 m" value="<?php echo h($embarcacao['pontal_arqueacao_h'] ?? ''); ?>">
                             <small class="text-muted">Distância vertical na meia-nau da quilha à linha do convés de arqueação.</small>
                         </div>
                     </div>
@@ -1052,12 +1169,12 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="pontal_arqueacao_hc">Pontal com Casaria — Hc (m)</label>
-                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_hc" name="pontal_arqueacao_hc" value="<?php echo h($embarcacao['pontal_arqueacao_hc'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_hc" name="pontal_arqueacao_hc" placeholder="Ex.: 3,000 m" value="<?php echo h($embarcacao['pontal_arqueacao_hc'] ?? ''); ?>">
                             <small class="text-muted">Altura total considerando as superestruturas/casarias.</small>
                         </div>
                         <div class="form-group">
                             <label for="pontal_arqueacao_hl">Pontal sem Casaria — Hl (m)</label>
-                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_hl" name="pontal_arqueacao_hl" value="<?php echo h($embarcacao['pontal_arqueacao_hl'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="pontal_arqueacao_hl" name="pontal_arqueacao_hl" placeholder="Ex.: 2,500 m" value="<?php echo h($embarcacao['pontal_arqueacao_hl'] ?? ''); ?>">
                             <small class="text-muted">Altura do pontal livre sem superestruturas.</small>
                         </div>
                     </div>
@@ -1074,12 +1191,12 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                         </div>
                         <div class="form-group">
                             <label for="deslocamento_leve">Deslocamento Leve — Dl (t)</label>
-                            <input type="number" step="0.001" min="0" id="deslocamento_leve" name="deslocamento_leve" value="<?php echo h($embarcacao['deslocamento_leve'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="deslocamento_leve" name="deslocamento_leve" placeholder="Ex.: 238,211 t" value="<?php echo h($embarcacao['deslocamento_leve'] ?? ''); ?>">
                             <small class="text-muted">Peso do navio vazio em toneladas métricas.</small>
                         </div>
                         <div class="form-group">
                             <label for="deslocamento_carregado">Deslocamento Carregado — Dc (t)</label>
-                            <input type="number" step="0.001" min="0" id="deslocamento_carregado" name="deslocamento_carregado" value="<?php echo h($embarcacao['deslocamento_carregado'] ?? ''); ?>">
+                            <input type="number" step="0.001" min="0" id="deslocamento_carregado" name="deslocamento_carregado" placeholder="Ex.: 1.268,211 t" value="<?php echo h($embarcacao['deslocamento_carregado'] ?? ''); ?>">
                             <small class="text-muted">Peso com carga máxima na linha d'água de projeto.</small>
                         </div>
                     </div>
@@ -1097,15 +1214,15 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             <div class="grid-3">
                                 <div class="form-group">
                                     <label for="calado_leve_av"><small>Avante (AV)</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_leve_av" name="calado_leve_av" value="<?php echo h($embarcacao['calado_leve_av'] ?? ''); ?>" oninput="calcularCaladoMedio('leve')">
+                                    <input type="number" step="0.001" min="0" id="calado_leve_av" name="calado_leve_av" placeholder="Ex.: 0,400 m" value="<?php echo h($embarcacao['calado_leve_av'] ?? ''); ?>" oninput="calcularCaladoMedio('leve')">
                                 </div>
                                 <div class="form-group">
                                     <label for="calado_leve_ar"><small>A Ré (AR)</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_leve_ar" name="calado_leve_ar" value="<?php echo h($embarcacao['calado_leve_ar'] ?? ''); ?>" oninput="calcularCaladoMedio('leve')">
+                                    <input type="number" step="0.001" min="0" id="calado_leve_ar" name="calado_leve_ar" placeholder="Ex.: 0,400 m" value="<?php echo h($embarcacao['calado_leve_ar'] ?? ''); ?>" oninput="calcularCaladoMedio('leve')">
                                 </div>
                                 <div class="form-group">
                                     <label for="calado_leve_med"><small>Médio</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_leve_med" name="calado_leve_med" value="<?php echo h($embarcacao['calado_leve_med'] ?? ''); ?>">
+                                    <input type="number" step="0.001" min="0" id="calado_leve_med" name="calado_leve_med" placeholder="Ex.: 0,400 m" value="<?php echo h($embarcacao['calado_leve_med'] ?? ''); ?>">
                                 </div>
                             </div>
                         </div>
@@ -1115,15 +1232,15 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                             <div class="grid-3">
                                 <div class="form-group">
                                     <label for="calado_carregado_av"><small>Avante (AV)</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_carregado_av" name="calado_carregado_av" value="<?php echo h($embarcacao['calado_carregado_av'] ?? ''); ?>" oninput="calcularCaladoMedio('carregado')">
+                                    <input type="number" step="0.001" min="0" id="calado_carregado_av" name="calado_carregado_av" placeholder="Ex.: 1,766 m" value="<?php echo h($embarcacao['calado_carregado_av'] ?? ''); ?>" oninput="calcularCaladoMedio('carregado')">
                                 </div>
                                 <div class="form-group">
                                     <label for="calado_carregado_ar"><small>A Ré (AR)</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_carregado_ar" name="calado_carregado_ar" value="<?php echo h($embarcacao['calado_carregado_ar'] ?? ''); ?>" oninput="calcularCaladoMedio('carregado')">
+                                    <input type="number" step="0.001" min="0" id="calado_carregado_ar" name="calado_carregado_ar" placeholder="Ex.: 1,765 m" value="<?php echo h($embarcacao['calado_carregado_ar'] ?? ''); ?>" oninput="calcularCaladoMedio('carregado')">
                                 </div>
                                 <div class="form-group">
                                     <label for="calado_carregado_med"><small>Médio</small></label>
-                                    <input type="number" step="0.001" min="0" id="calado_carregado_med" name="calado_carregado_med" value="<?php echo h($embarcacao['calado_carregado_med'] ?? ''); ?>">
+                                    <input type="number" step="0.001" min="0" id="calado_carregado_med" name="calado_carregado_med" placeholder="Ex.: 1,765 m" value="<?php echo h($embarcacao['calado_carregado_med'] ?? ''); ?>">
                                 </div>
                             </div>
                         </div>
@@ -1156,7 +1273,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="borda_livre_mm">Borda Livre cadastrada (auxiliar)</label>
-                            <input type="number" id="borda_livre_mm" name="borda_livre_mm" value="<?php echo h($embarcacao['borda_livre_mm'] ?? ''); ?>">
+                            <input type="number" id="borda_livre_mm" name="borda_livre_mm" placeholder="Ex.: 300" value="<?php echo h($embarcacao['borda_livre_mm'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="borda_livre_tipo">Tipo de Borda Livre (auxiliar)</label>
@@ -1169,44 +1286,44 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="calado_maximo_m">Calado Máximo (auxiliar)</label>
-                            <input type="number" step="0.01" id="calado_maximo_m" name="calado_maximo_m" value="<?php echo h($embarcacao['calado_maximo_m'] ?? ''); ?>">
+                            <input type="number" step="0.01" id="calado_maximo_m" name="calado_maximo_m" placeholder="Ex.: 2,500 m" value="<?php echo h($embarcacao['calado_maximo_m'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="aresta_superior_linha_conves">Aresta Superior da Linha do Convés (mm)</label>
-                            <input type="text" inputmode="numeric" id="aresta_superior_linha_conves" name="aresta_superior_linha_conves" maxlength="50" value="<?php echo h($embarcacao['aresta_superior_linha_conves'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="aresta_superior_linha_conves" name="aresta_superior_linha_conves" maxlength="50" placeholder="Ex.: 120 mm" value="<?php echo h($embarcacao['aresta_superior_linha_conves'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="centro_disco_situado">Distância até Centro do Disco (mm)</label>
-                            <input type="text" inputmode="numeric" id="centro_disco_situado" name="centro_disco_situado" maxlength="50" value="<?php echo h($embarcacao['centro_disco_situado'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="centro_disco_situado" name="centro_disco_situado" maxlength="50" placeholder="Ex.: 450 mm" value="<?php echo h($embarcacao['centro_disco_situado'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="acrescimo_agua_salgada">Acréscimo para Água Salgada (mm)</label>
-                            <input type="text" inputmode="numeric" id="acrescimo_agua_salgada" name="acrescimo_agua_salgada" maxlength="50" value="<?php echo h($embarcacao['acrescimo_agua_salgada'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="acrescimo_agua_salgada" name="acrescimo_agua_salgada" maxlength="50" placeholder="Ex.: 50 mm" value="<?php echo h($embarcacao['acrescimo_agua_salgada'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="dist_linha_conves_bico_proa">Centro do Disco até Bico de Proa (mm)</label>
-                            <input type="text" inputmode="numeric" id="dist_linha_conves_bico_proa" name="dist_linha_conves_bico_proa" maxlength="50" value="<?php echo h($embarcacao['dist_linha_conves_bico_proa'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="dist_linha_conves_bico_proa" name="dist_linha_conves_bico_proa" maxlength="50" placeholder="Ex.: 1.200 mm" value="<?php echo h($embarcacao['dist_linha_conves_bico_proa'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="dist_linha_conves_abaixo_disco">Linha do Convés abaixo do Disco (auxiliar)</label>
-                            <input type="text" inputmode="numeric" id="dist_linha_conves_abaixo_disco" name="dist_linha_conves_abaixo_disco" maxlength="50" value="<?php echo h($embarcacao['dist_linha_conves_abaixo_disco'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="dist_linha_conves_abaixo_disco" name="dist_linha_conves_abaixo_disco" maxlength="50" placeholder="Ex.: 100 mm" value="<?php echo h($embarcacao['dist_linha_conves_abaixo_disco'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
                             <label for="marca_linha_carga_area1">Dist. até Marca Linha Área 1 (mm)</label>
-                            <input type="text" inputmode="numeric" id="marca_linha_carga_area1" name="marca_linha_carga_area1" value="<?php echo h($embarcacao['marca_linha_carga_area1'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="marca_linha_carga_area1" name="marca_linha_carga_area1" placeholder="Ex.: 200 mm" value="<?php echo h($embarcacao['marca_linha_carga_area1'] ?? ''); ?>">
                         </div>
                         <div class="form-group">
                             <label for="marca_linha_carga_area2">Dist. até Marca Linha Área 2 (mm)</label>
-                            <input type="text" inputmode="numeric" id="marca_linha_carga_area2" name="marca_linha_carga_area2" value="<?php echo h($embarcacao['marca_linha_carga_area2'] ?? ''); ?>">
+                            <input type="text" inputmode="numeric" id="marca_linha_carga_area2" name="marca_linha_carga_area2" placeholder="Ex.: 200 mm" value="<?php echo h($embarcacao['marca_linha_carga_area2'] ?? ''); ?>">
                         </div>
                     </div>
                 </div>
@@ -1249,6 +1366,68 @@ function calcularCaladoMedio(tipo) {
     if (medInput && (av > 0 || ar > 0)) {
         medInput.value = ((av + ar) / 2).toFixed(3);
     }
+    atualizarResumoArqueacao();
+}
+
+// Resumo da aba Requisitos de Arqueação: espelha os valores das outras abas (somente leitura;
+// os campos de origem continuam sendo a única fonte de verdade e o único lugar de edição).
+function atualizarResumoArqueacao() {
+    const v = id => { const el = document.getElementById(id); return el ? (el.value || '').trim() : ''; };
+    const txt = (id, valor, casas, unidade) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!valor) { el.textContent = '—'; return; }
+        const n = parseFloat(String(valor).replace(',', '.'));
+        el.textContent = isNaN(n) ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + (unidade ? ' ' + unidade : '');
+    };
+    const txtTrim = (id, valor) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!valor) { el.textContent = '—'; return; }
+        const n = parseFloat(String(valor).replace(',', '.'));
+        el.textContent = isNaN(n) ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    };
+    const inp = (id, valor, casas, unidade) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!valor) { el.value = ''; return; }
+        const n = parseFloat(String(valor).replace(',', '.'));
+        el.value = isNaN(n) ? valor : n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + (unidade ? ' ' + unidade : '');
+    };
+
+    inp('resumo_comprimento_total', v('comprimento_total'), 2, 'm');
+    inp('resumo_pontal_moldado', v('pontal_moldado'), 2, 'm');
+    inp('resumo_boca_moldada', v('boca_moldada'), 2, 'm');
+    inp('resumo_comprimento_lpp', v('comprimento_lpp'), 2, 'm');
+
+    txt('resumo_calado_leve_av', v('calado_leve_av'), 3, 'm');
+    txt('resumo_calado_leve_ar', v('calado_leve_ar'), 3, 'm');
+    txt('resumo_calado_leve_med', v('calado_leve_med'), 3, 'm');
+    txt('resumo_calado_carregado_av', v('calado_carregado_av'), 3, 'm');
+    txt('resumo_calado_carregado_ar', v('calado_carregado_ar'), 3, 'm');
+    txt('resumo_calado_carregado_med', v('calado_carregado_med'), 3, 'm');
+
+    txt('resumo_deslocamento_carregado', v('deslocamento_carregado'), 3, 't');
+    txt('resumo_deslocamento_leve', v('deslocamento_leve'), 3, 't');
+    txt('resumo_porte_bruto', v('porte_bruto'), 3, 't');
+    txt('resumo_espacos_excluidos', v('cnarq_espacos_excluidos_m3'), 2, 'm³');
+    txtTrim('resumo_ab', v('arqueacao_bruta'));
+    txtTrim('resumo_al', v('arqueacao_liquida'));
+}
+
+// Sincronização reversa: digitar CT/P/B/LPP na aba Arqueação atualiza o campo
+// de origem em Características Principais (única fonte de verdade no POST).
+// O listener global de 'input' ignora esses 4 campos (ver abaixo), para não
+// apagar o que o usuário está digitando; a reformatação acontece no 'change'/blur.
+function sincronizarResumoParaOrigem(el) {
+    if (!el) return;
+    const mapa = { resumo_comprimento_total: 'comprimento_total', resumo_pontal_moldado: 'pontal_moldado', resumo_boca_moldada: 'boca_moldada', resumo_comprimento_lpp: 'comprimento_lpp' };
+    const origem = document.getElementById(mapa[el.id] || '');
+    if (!origem) return;
+    let t = (el.value || '').replace(/[^\d,.\-]/g, '').trim();
+    if (!t) { origem.value = ''; return; }
+    const n = t.indexOf(',') >= 0 ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t);
+    if (!isNaN(n)) origem.value = String(n);
 }
 
 function openTab(tabId, element) {
@@ -1295,7 +1474,15 @@ document.addEventListener('DOMContentLoaded', function() {
     if (targetAba && document.getElementById(targetAba)) {
         openTab(targetAba);
     }
+    atualizarResumoArqueacao();
 });
+
+// Resumo da aba Requisitos de Arqueação: sincroniza ao digitar em qualquer campo do formulário
+const formEmbarcacaoResumo = document.getElementById('formEmbarcacao');
+if (formEmbarcacaoResumo) {
+    formEmbarcacaoResumo.addEventListener('input', function (e) { if (e.target && e.target.id && e.target.id.indexOf('resumo_') === 0 && e.target.classList.contains('emb-resumo-input')) return; atualizarResumoArqueacao(); });
+    formEmbarcacaoResumo.addEventListener('change', atualizarResumoArqueacao);
+}
 
 function sincronizarChipsPosicao(input) {
     const card = input ? input.closest('.motor-card') : null;
@@ -1333,6 +1520,11 @@ function reorganizarIndicesMotores() {
         card.setAttribute('data-motor-index', String(idx));
         const ordemEl = card.querySelector('.motor-ordem');
         if (ordemEl) ordemEl.textContent = String(idx + 1);
+
+        // Referência 2: motores além do primeiro aparecem com borda tracejada e selo "(Adicionado)"
+        card.classList.toggle('motor-card--adicionado', idx > 0);
+        const tagAdicionado = card.querySelector('.motor-adicionado-tag');
+        if (tagAdicionado) tagAdicionado.style.display = idx > 0 ? 'inline' : 'none';
 
         mapaCampos.forEach(([cls, campoNome, baseId]) => {
             const input = card.querySelector('.' + cls);
@@ -1491,6 +1683,7 @@ function atualizarCamposPropulsao() {
     const avisoSem = document.getElementById('aviso_sem_propulsao');
     const rodape = document.getElementById('rodape_motores_acao');
     const btnTopo = document.getElementById('btn_adicionar_motor_topo');
+    const btnTopo2 = document.getElementById('btn_adicionar_motor_topo2');
     const btnRodape = document.getElementById('btn_adicionar_motor_rodape');
     if (!possuiPropulsao || !container) return;
 
@@ -1504,6 +1697,10 @@ function atualizarCamposPropulsao() {
     if (btnTopo) {
         btnTopo.disabled = semPropulsao;
         btnTopo.style.display = semPropulsao ? 'none' : 'inline-flex';
+    }
+    if (btnTopo2) {
+        btnTopo2.disabled = semPropulsao;
+        btnTopo2.style.display = semPropulsao ? 'none' : 'inline-flex';
     }
     if (btnRodape) btnRodape.disabled = semPropulsao;
 
