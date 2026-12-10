@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../includes/limpeza_testes.php';
+require_once __DIR__ . '/../../includes/backup_sql.php';
 
 verificar_sessao();
 exigirAcessoOuSub('configuracoes', 'configuracoes_backup');
@@ -17,42 +19,17 @@ if (!verificarCSRF($_POST['csrf_token'] ?? '')) {
 
 $action = $_POST['action'] ?? '';
 
-function criarBackupSql(): array
-{
-    $backupDir = BASE_PATH . '/storage/backups';
-    if (!is_dir($backupDir) && !mkdir($backupDir, 0775, true) && !is_dir($backupDir)) {
-        throw new RuntimeException('Não foi possível preparar a pasta de backups.');
-    }
-
-    $filename = 'backup_' . DB_NAME . '_' . date('Y-m-d_H-i-s') . '.sql';
-    $filepath = $backupDir . '/' . $filename;
-    $errorFile = tempnam(sys_get_temp_dir(), 'backup_error_');
-    if ($errorFile === false) {
-        throw new RuntimeException('Não foi possível preparar o processo de backup.');
-    }
-
-    $command = sprintf(
-        'MYSQL_PWD=%s mysqldump --ssl=FALSE --no-tablespaces --host=%s --user=%s --single-transaction --quick --routines --triggers --events --default-character-set=utf8mb4 %s > %s 2> %s',
-        escapeshellarg(DB_PASS), escapeshellarg(DB_HOST), escapeshellarg(DB_USER),
-        escapeshellarg(DB_NAME), escapeshellarg($filepath), escapeshellarg($errorFile)
-    );
-
-    exec($command, $output, $exitCode);
-    $error = trim((string) file_get_contents($errorFile));
-    @unlink($errorFile);
-
-    if ($exitCode !== 0 || !is_file($filepath) || filesize($filepath) === 0) {
-        @unlink($filepath);
-        error_log('Falha ao gerar backup SQL: ' . $error);
-        throw new RuntimeException('Não foi possível gerar o backup do banco de dados.');
-    }
-
-    return [$filepath, $filename];
-}
+// criarBackupSql() agora vive em includes/backup_sql.php (mesmo contrato,
+// com tratamento das tabelas com colunas geradas para o dump restaurar).
 
 try {
     if ($action === 'baixar_sql') {
-        [$filepath, $filename] = criarBackupSql();
+        $backup = criarBackupSql($pdo);
+        $filepath = $backup['arquivo'];
+        $filename = $backup['nome'];
+        if (function_exists('log_atividade')) {
+            log_atividade('backup_download', 'Backup SQL gerado: ' . $filename . ' (sha256 ' . $backup['sha256'] . ', ' . $backup['tamanho'] . ' bytes).', $_SESSION['usuario_id'] ?? null);
+        }
         session_write_close();
         header('Content-Type: application/sql; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -100,7 +77,7 @@ try {
         }
 
         // Mantém uma cópia recuperável do estado anterior a cada restauração.
-        [, $backupSeguranca] = criarBackupSql();
+        $backupSeguranca = criarBackupSql($pdo);
         $errorFile = tempnam(sys_get_temp_dir(), 'import_error_');
         if ($errorFile === false) {
             throw new RuntimeException('Não foi possível preparar a importação.');
@@ -118,48 +95,92 @@ try {
 
         if ($exitCode !== 0) {
             error_log('Falha ao importar backup SQL: ' . $error);
-            throw new RuntimeException('A importação falhou. O banco anterior foi preservado no backup de segurança ' . $backupSeguranca . '.');
+            throw new RuntimeException('A importação falhou. O banco anterior foi preservado no backup de segurança ' . $backupSeguranca['nome'] . '.');
         }
 
-        setMensagem('success', 'Banco de dados restaurado com sucesso. Backup de segurança criado: ' . $backupSeguranca . '.');
+        // Verificacao pos-restauracao: as tabelas essenciais precisam existir.
+        $tabelasEssenciais = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('clientes', 'usuarios', 'embarcacoes', 'propostas')")->fetchColumn();
+        if ($tabelasEssenciais < 4) {
+            throw new RuntimeException('A importação terminou, mas as tabelas essenciais não foram encontradas. Restaure o backup de segurança ' . $backupSeguranca['nome'] . '.');
+        }
+        if (function_exists('log_atividade')) {
+            log_atividade('backup_restaurar', 'Banco restaurado a partir de upload SQL (' . $nomeOriginal . '). Backup de segurança: ' . $backupSeguranca['nome'] . ' (sha256 ' . $backupSeguranca['sha256'] . ').', $_SESSION['usuario_id'] ?? null);
+        }
+
+        setMensagem('success', 'Banco de dados restaurado com sucesso. Backup de segurança criado: ' . $backupSeguranca['nome'] . '.');
         redirecionar(APP_URL . 'configuracoes/backup');
     }
 
-    if ($action === 'limpar_dados') {
-        if (trim((string) ($_POST['confirmacao'] ?? '')) !== 'LIMPAR') {
-            throw new RuntimeException('Digite LIMPAR para confirmar a exclusão dos dados.');
-        }
+    // A acao antiga 'limpar_dados' (excluir TODOS os dados operacionais,
+    // incluindo clientes reais, sem backup e sem auditoria) foi removida
+    // na Frente 5: ela violava o Prompt 14. A limpeza agora e seletiva,
+    // so de dados de teste marcados (is_teste = 1), com previa, backup
+    // verificavel antes e auditoria. Clientes nunca sao excluidos.
 
-        $preservadas = [
-            'configuracoes', 'usuarios', 'usuario_perfis', 'usuario_permissoes',
-            'exigencias_catalogo', 'exigencias_categorias', 'servicos',
-            'tipos_embarcacao', 'responsaveis_assinatura', 'escritorios',
-            'usuario_escritorios',
+    if ($action === 'marcar_teste') {
+        $tipo = $_POST['tipo'] ?? '';
+        $id = trim((string)($_POST['id'] ?? ''));
+        $marcar = ($_POST['marcar'] ?? '1') === '1';
+        if (!in_array($tipo, ['cliente', 'embarcacao'], true) || $id === '') {
+            throw new RuntimeException('Informe um cliente ou embarcação válido para marcar como teste.');
+        }
+        $ok = limpezaTestesMarcar($pdo, $tipo, $id, $marcar, $_SESSION['usuario_id'] ?? null);
+        setMensagem($ok ? 'success' : 'error', $ok
+            ? 'Registro marcado como teste. Ele aparecerá na prévia da limpeza seletiva.'
+            : 'Registro não encontrado ou já estava com essa marcação.');
+        redirecionar(APP_URL . 'configuracoes/backup');
+    }
+
+    if ($action === 'previa_limpeza_testes') {
+        $modo = $_POST['modo'] ?? '';
+        $clienteIds = array_values(array_filter(array_map('strval', (array)($_POST['clientes'] ?? []))));
+        $embarcacaoIds = array_values(array_filter(array_map('strval', (array)($_POST['embarcacoes'] ?? []))));
+        if ($clienteIds === [] && $embarcacaoIds === []) {
+            throw new RuntimeException('Selecione ao menos um cliente ou embarcação de teste para gerar a prévia.');
+        }
+        $raizes = limpezaTestesResolverRaizes($pdo, $clienteIds, $embarcacaoIds);
+        if ($raizes['clientes'] === [] && $raizes['embarcacoes'] === []) {
+            throw new RuntimeException('Nenhum id selecionado é um registro de teste marcado (is_teste = 1). Marque o registro como teste antes de gerar a prévia.');
+        }
+        $previa = limpezaTestesPrevia($pdo, $raizes, $modo);
+        $_SESSION['limpeza_previa'] = [
+            'modo' => $previa['modo'],
+            'clientes' => array_column($raizes['clientes'], 'id'),
+            'embarcacoes' => array_column($raizes['embarcacoes'], 'id'),
+            'contagens' => $previa['contagens'],
+            'total' => $previa['total'],
+            'arquivos_total' => count($previa['arquivos']),
+            'arquivos_externos' => count(array_filter($previa['arquivos'], static fn ($a) => $a['tipo'] === 'externo')),
+            'clientes_preservados' => $previa['clientes_preservados'],
+            'clientes_nomes' => array_column($raizes['clientes'], 'nome', 'id'),
+            'embarcacoes_nomes' => array_column($raizes['embarcacoes'], 'nome', 'id'),
+            'ignorados' => array_merge($raizes['clientes_ignorados'], $raizes['embarcacoes_ignoradas']),
         ];
-
-        $stmt = $pdo->prepare(
-            "SELECT TABLE_NAME FROM information_schema.TABLES
-             WHERE TABLE_SCHEMA = :schema AND TABLE_TYPE = 'BASE TABLE'"
-        );
-        $stmt->execute([':schema' => DB_NAME]);
-        $tabelas = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        $limpas = array_values(array_diff($tabelas, $preservadas));
-
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        try {
-            foreach ($limpas as $tabela) {
-                $nomeSeguro = '`' . str_replace('`', '``', $tabela) . '`';
-                $pdo->exec("DELETE FROM {$nomeSeguro}");
-                $pdo->exec("ALTER TABLE {$nomeSeguro} AUTO_INCREMENT = 1");
-            }
-        } finally {
-            $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-        }
-
-        setMensagem('success', 'Dados operacionais removidos com sucesso. Usuários, cargos, responsáveis e suas assinaturas, escritórios, vínculos, configurações e catálogos básicos foram mantidos.');
+        setMensagem('success', 'Prévia gerada. Confira o escopo exato antes de confirmar a limpeza.');
         redirecionar(APP_URL . 'configuracoes/backup');
     }
 
+    if ($action === 'executar_limpeza_testes') {
+        if (trim((string)($_POST['confirmacao'] ?? '')) !== 'LIMPAR') {
+            throw new RuntimeException('Digite LIMPAR para confirmar a limpeza seletiva.');
+        }
+        $previaSessao = $_SESSION['limpeza_previa'] ?? null;
+        if (!is_array($previaSessao) || ((($previaSessao['clientes'] ?? []) === []) && (($previaSessao['embarcacoes'] ?? []) === []))) {
+            throw new RuntimeException('Gere a prévia da limpeza antes de executar. O escopo exato precisa ser exibido e confirmado.');
+        }
+        // O escopo executado vem da sessao (gerado na previa), nunca do POST.
+        $raizes = limpezaTestesResolverRaizes($pdo, $previaSessao['clientes'], $previaSessao['embarcacoes']);
+        if ($raizes['clientes'] === [] && $raizes['embarcacoes'] === []) {
+            throw new RuntimeException('O escopo da prévia não é mais válido (registros desmarcados ou removidos). Gere a prévia novamente.');
+        }
+        $backup = criarBackupSql($pdo);
+        $resultado = limpezaTestesExecutar($pdo, $raizes, $previaSessao['modo'], $backup, $_SESSION['usuario_id'] ?? null);
+        unset($_SESSION['limpeza_previa']);
+        setMensagem('success', 'Limpeza seletiva concluída: ' . $resultado['total_removido'] . ' registro(s) de teste removido(s), '
+            . $resultado['arquivos']['removidos'] . ' arquivo(s) removido(s), '
+            . $resultado['clientes_preservados'] . ' cliente(s) preservado(s). Backup: ' . $backup['nome'] . '.');
+        redirecionar(APP_URL . 'configuracoes/backup');
+    }
     throw new RuntimeException('Ação de backup inválida.');
 } catch (Throwable $e) {
     error_log('Configuracoes de backup: ' . $e->getMessage());

@@ -12,6 +12,7 @@ $todas = todasPermissoesSistema();
 assertPerm(in_array('sgq', $todas, true), 'Permissão sgq deve estar no catálogo');
 assertPerm(in_array('protocolos_documentais', $todas, true), 'Permissão protocolos_documentais deve estar no catálogo');
 assertPerm(in_array('relatorios_aprovacao', $todas, true), 'Permissão relatorios_aprovacao deve estar no catálogo');
+assertPerm(in_array('relatorio_gerar', $todas, true), 'Permissão relatorio_gerar deve estar no catálogo');
 
 $padraoVistoriador = permissoesPadraoCargo('VISTORIADOR');
 assertPerm(in_array('vistorias', $padraoVistoriador, true), 'Vistoriador deve ter vistorias');
@@ -19,6 +20,7 @@ assertPerm(in_array('agendamentos', $padraoVistoriador, true), 'Vistoriador deve
 assertPerm(!in_array('financeiro', $padraoVistoriador, true), 'Vistoriador NÃO deve ter financeiro');
 assertPerm(!in_array('analise_planos', $padraoVistoriador, true), 'Vistoriador NÃO deve ter analise_planos');
 assertPerm(!in_array('usuarios', $padraoVistoriador, true), 'Vistoriador NÃO deve ter usuarios');
+assertPerm(in_array('relatorio_gerar', $padraoVistoriador, true), 'Vistoriador deve ter relatorio_gerar');
 echo "   [✓] Padrão VISTORIADOR validado com sucesso.\n";
 
 $padraoAnalista = permissoesPadraoCargo('ANALISTA');
@@ -34,6 +36,7 @@ assertPerm(!in_array('clientes', $padraoAnalista, true), 'Analista NÃO deve ter
 assertPerm(!in_array('protocolos_documentais', $padraoAnalista, true), 'Analista NÃO deve ter protocolos_documentais');
 assertPerm(!in_array('financeiro', $padraoAnalista, true), 'Analista NÃO deve ter financeiro');
 assertPerm(!in_array('usuarios', $padraoAnalista, true), 'Analista NÃO deve ter usuarios');
+assertPerm(!in_array('relatorio_gerar', $padraoAnalista, true), 'Analista NÃO deve ter relatorio_gerar por padrão');
 echo "   [✓] Padrão ANALISTA validado com sucesso.\n";
 
 $padraoVendedor = permissoesPadraoCargo('VENDEDOR');
@@ -41,6 +44,7 @@ assertPerm(in_array('comercial', $padraoVendedor, true), 'Vendedor deve ter come
 assertPerm(in_array('servicos', $padraoVendedor, true), 'Vendedor deve ter servicos');
 assertPerm(!in_array('analise_planos', $padraoVendedor, true), 'Vendedor NÃO deve ter analise_planos');
 assertPerm(!in_array('financeiro', $padraoVendedor, true), 'Vendedor NÃO deve ter financeiro');
+assertPerm(!in_array('relatorio_gerar', $padraoVendedor, true), 'Vendedor NÃO deve ter relatorio_gerar por padrão');
 echo "   [✓] Padrão VENDEDOR validado com sucesso.\n";
 
 echo "2. Testando criação e aplicação automática de permissões padrão...\n";
@@ -59,6 +63,7 @@ assertPerm((int)($mapa['agendamentos'] ?? 0) === 1, 'Agendamentos deve estar gra
 assertPerm((int)($mapa['financeiro'] ?? 1) === 0, 'Financeiro deve estar explicitamente gravado como 0 no banco');
 assertPerm((int)($mapa['analise_planos'] ?? 1) === 0, 'Análise de planos deve estar explicitamente gravado como 0 no banco');
 assertPerm((int)($mapa['sgq'] ?? 1) === 0, 'SGQ deve estar explicitamente gravado como 0 no banco');
+assertPerm((int)($mapa['relatorio_gerar'] ?? 0) === 1, 'relatorio_gerar deve estar gravado como 1 no banco para vistoriador');
 echo "   [✓] Gravação explícita no banco validada (1s para permitidos, 0s para bloqueados).\n";
 
 echo "3. Testando verificação dinâmica de podeAcessar() na sessão...\n";
@@ -69,6 +74,11 @@ $_SESSION['usuario_cargo'] = 'VISTORIADOR';
 assertPerm(podeAcessar('vistorias') === true, 'podeAcessar(vistorias) deve ser true');
 assertPerm(podeAcessar('financeiro') === false, 'podeAcessar(financeiro) deve ser false');
 assertPerm(podeAcessar('sgq') === false, 'podeAcessar(sgq) deve ser false');
+assertPerm(podeAcessar('relatorio_gerar') === true, 'podeAcessar(relatorio_gerar) deve ser true para vistoriador');
+
+// Simular revogação da geração de relatório pelo administrador no banco
+$pdo->prepare("UPDATE usuario_permissoes SET permitido = 0 WHERE usuario_id = :id AND permissao = 'relatorio_gerar'")->execute([':id' => $testId]);
+assertPerm(podeAcessar('relatorio_gerar') === false, 'Ao desmarcar relatorio_gerar no banco, podeAcessar(relatorio_gerar) DEVE se tornar false imediatamente');
 
 // Simular desmarcar vistorias pelo administrador no banco
 $pdo->prepare("UPDATE usuario_permissoes SET permitido = 0 WHERE usuario_id = :id AND permissao = 'vistorias'")->execute([':id' => $testId]);
