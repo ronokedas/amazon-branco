@@ -1850,7 +1850,8 @@ function criarRelatorioCumprimentoAgendamento(PDO $pdo, array $agendamento, stri
 /** Regra unica para permitir alteracoes no conteudo de um relatorio tecnico. */
 function avaliarEdicaoRelatorio(PDO $pdo, array $vistoria, string $usuarioId, string $cargo): array
 {
-    if ($cargo !== 'VISTORIADOR') return ['permitido' => false, 'mensagem' => 'Somente o vistoriador atribuido pode alterar o conteudo do relatorio.'];
+    $ehVistoriadorExplicito = ($cargo === 'VISTORIADOR') || (function_exists('temPerfilExplicito') && temPerfilExplicito('VISTORIADOR', $usuarioId));
+    if (!$ehVistoriadorExplicito) return ['permitido' => false, 'mensagem' => 'Somente o vistoriador atribuido pode alterar o conteudo do relatorio.'];
     if (!in_array((string)($vistoria['status'] ?? ''), ['PENDENTE', 'AGUARDANDO_APROVACAO'], true)) return ['permitido' => false, 'mensagem' => 'Este relatorio esta finalizado e nao pode mais ser alterado.'];
     if (($vistoria['assinatura_status'] ?? '') === 'ASSINADO') return ['permitido' => false, 'mensagem' => 'Este relatorio ja foi assinado e esta congelado.'];
     if (!empty($vistoria['id'])) {

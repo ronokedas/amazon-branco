@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/assinaturas_usuarios.php';
+require_once __DIR__ . '/../../includes/rh_licencas.php';
 
 // Exigir login (qualquer usuário logado pode acessar)
 verificar_sessao();
@@ -570,6 +571,48 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     </a>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <?php
+    // Minhas licenças profissionais (RH): alerta de vencida/próxima no próprio perfil.
+    // Só alerta — licença vencida não bloqueia o usuário.
+    $minhasLicencas = rhLicencasDoUsuario($pdo, $usuario_id);
+    $resumoMinhasLic = rhLicencasResumo($pdo, $usuario_id);
+    $alertasMinhasLic = (int)$resumoMinhasLic['vencidas'] + (int)$resumoMinhasLic['proximas'] + (int)$resumoMinhasLic['irregulares'];
+    ?>
+    <div class="card" style="max-width: 700px; margin-top: 18px;">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="color: var(--cor-destaque); margin: 0;"><i class="fas fa-id-badge"></i> Minhas Licenças Profissionais</h3>
+            <?php if (podeAcessar('rh_licencas')): ?>
+            <a href="<?= APP_URL ?>rh/licencas" class="btn btn-secondary btn-sm">Ver todas</a>
+            <?php endif; ?>
+        </div>
+        <div class="card-body">
+            <?php if (empty($minhasLicencas)): ?>
+                <p style="color:#475569;margin:0;">Nenhuma licença profissional registrada para você. Procure o RH para cadastrar seus documentos (ex.: credencial, registro no conselho).</p>
+            <?php else: ?>
+                <?php if ($alertasMinhasLic > 0): ?>
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:.88rem;color:#78350f;">
+                    <strong>Atenção:</strong> <?= (int)$resumoMinhasLic['vencidas'] ?> vencida(s), <?= (int)$resumoMinhasLic['proximas'] ?> próxima(s) do vencimento (<?= (int)$resumoMinhasLic['dias_alerta'] ?> dias) e <?= (int)$resumoMinhasLic['irregulares'] ?> irregular(es). Avise o RH para renovar.
+                </div>
+                <?php endif; ?>
+                <?php foreach ($minhasLicencas as $licMinha): $sitMinha = $licMinha['_situacao']; ?>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--cor-borda);">
+                    <div>
+                        <strong style="color:#0f172a;"><?= h($licMinha['tipo_documento']) ?></strong>
+                        <div style="font-size:.82rem;color:#475569;">
+                            <?= h($licMinha['identificacao'] ?: '—') ?><?= !empty($licMinha['orgao_emissor']) ? ' · ' . h($licMinha['orgao_emissor']) : '' ?> ·
+                            Validade: <?= !empty($licMinha['data_validade']) ? date('d/m/Y', strtotime($licMinha['data_validade'])) : 'Indeterminada' ?>
+                        </div>
+                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:<?= $sitMinha['badge_bg'] ?>;color:<?= $sitMinha['badge_color'] ?>;white-space:nowrap;"><?= h($sitMinha['label']) ?></span>
+                </div>
+                <?php endforeach; ?>
+                <?php if ((int)$resumoMinhasLic['vencidas'] > 0 && podeAcessar('rh_licencas')): ?>
+                <div style="margin-top:12px;"><a href="<?= APP_URL ?>rh/licencas?situacao=VENCIDO" class="btn btn-sm btn-secondary">Ver licenças vencidas</a></div>
+                <?php endif; ?>
+            <?php endif; ?>
         </div>
     </div>
 </div>

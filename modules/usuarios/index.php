@@ -156,6 +156,9 @@ require_once __DIR__ . '/../../includes/sidebar.php';
             <a href="<?php echo APP_URL; ?>usuarios/form" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fas fa-user-plus"></i> Cadastrar Funcionário
             </a>
+            <a href="<?php echo APP_URL; ?>usuarios/permissoes" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;">
+                <i class="fas fa-table-cells-large"></i> Matriz de Permissões
+            </a>
         </div>
 
         <?php if ($erro_permissao): ?>

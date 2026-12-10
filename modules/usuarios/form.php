@@ -42,12 +42,20 @@ $gestoresDisponiveis->execute([':id'=>$id ?: '']);
 $gestoresDisponiveis = $gestoresDisponiveis->fetchAll();
 $escritoriosSelecionados = [];
 $escritorioPrincipal = '';
+$perfisAdicionaisSelecionados = [];
 if ($usuario) {
     $vinculos = financeiroEscritoriosUsuario($pdo, $usuario['id'], false);
     $escritoriosSelecionados = array_column($vinculos, 'id');
     $escritorioPrincipal = financeiroEscritorioUsuario($pdo, $usuario['id']) ?? '';
     foreach ($vinculos as $vinculo) {
         if (!(int)$vinculo['ativo'] && !in_array($vinculo['id'], array_column($escritorios, 'id'), true)) $escritorios[] = $vinculo;
+    }
+    try {
+        $stmtPerfis = $pdo->prepare("SELECT perfil FROM usuario_perfis WHERE usuario_id = :id");
+        $stmtPerfis->execute([':id' => $usuario['id']]);
+        $perfisAdicionaisSelecionados = $stmtPerfis->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    } catch (Throwable $e) {
+        $perfisAdicionaisSelecionados = [];
     }
 }
 
@@ -164,10 +172,35 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <small class="text-muted">Este vínculo define equipe e gestor nas regras de mensagens internas.</small>
                 </div>
 
+                <div class="form-group">
+                    <label><i class="fas fa-layer-group"></i> Papéis adicionais (Múltiplas funções)</label>
+                    <small class="text-muted" style="display:block;margin-bottom:8px;">
+                        O cargo principal selecionado acima já concede seu perfil padrão. Marque papéis adicionais caso este colaborador também atue em outra função (sem duplicar conta).
+                    </small>
+                    <?php
+                    $listaPapeisDisponiveis = [
+                        'VISTORIADOR' => 'Vistoriador',
+                        'ANALISTA'    => 'Analista',
+                        'VENDEDOR'    => 'Vendedor / Comercial',
+                        'SECRETARIA'  => 'Secretária',
+                        'ADMIN'       => 'Administrador',
+                    ];
+                    ?>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                        <?php foreach ($listaPapeisDisponiveis as $codPapel => $rotuloPapel): ?>
+                            <?php $marcadoPapel = in_array($codPapel, $perfisAdicionaisSelecionados, true) && ($usuario['cargo'] ?? '') !== $codPapel; ?>
+                            <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--cor-borda);border-radius:8px;cursor:pointer;font-size:.88rem;background:#fff;">
+                                <input type="checkbox" name="perfis_adicionais[]" value="<?= h($codPapel) ?>" <?= $marcadoPapel ? 'checked' : '' ?> onchange="toggleSecaoSgq()">
+                                <span><?= h($rotuloPapel) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
                 <!-- Seção SGQ: Competências e Credenciais Técnicas (ISO 7.2 e NORMAM) - Somente para Vistoriadores -->
                 <?php 
                 $cargoAtual = $usuario['cargo'] ?? ($isEdicao ? '' : 'VISTORIADOR');
-                $isVistoriador = ($cargoAtual === 'VISTORIADOR'); 
+                $isVistoriador = ($cargoAtual === 'VISTORIADOR') || in_array('VISTORIADOR', $perfisAdicionaisSelecionados, true); 
                 ?>
                 <div id="secao-sgq-credenciais" style="margin: 20px 0; padding: 16px; border: 1px solid rgba(88, 166, 255, 0.3); border-radius: 8px; background: rgba(56, 139, 253, 0.04); display: <?= $isVistoriador ? 'block' : 'none' ?>;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -408,8 +441,10 @@ document.getElementById('formUsuario').addEventListener('submit', function(event
 function toggleSecaoSgq() {
     const cargoSelect = document.getElementById('cargo');
     const secaoSgq = document.getElementById('secao-sgq-credenciais');
+    const vistoriadorExtra = document.querySelector('input[name="perfis_adicionais[]"][value="VISTORIADOR"]');
     if (cargoSelect && secaoSgq) {
-        secaoSgq.style.display = (cargoSelect.value === 'VISTORIADOR') ? 'block' : 'none';
+        const ativo = (cargoSelect.value === 'VISTORIADOR') || (vistoriadorExtra && vistoriadorExtra.checked);
+        secaoSgq.style.display = ativo ? 'block' : 'none';
     }
 }
 const cargoSelectEl = document.getElementById('cargo');

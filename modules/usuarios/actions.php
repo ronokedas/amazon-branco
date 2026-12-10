@@ -37,6 +37,12 @@ switch ($action) {
         $nome        = trim($_POST['nome'] ?? '');
         $email       = trim($_POST['email'] ?? '');
         $cargo       = $_POST['cargo'] ?? 'VISTORIADOR';
+        $cargosPermitidos = ['ADMIN', 'VENDEDOR', 'VISTORIADOR', 'ANALISTA', 'SECRETARIA'];
+        $perfisAdicionais = array_values(array_unique(array_filter(
+            array_map('trim', (array)($_POST['perfis_adicionais'] ?? [])),
+            fn($p) => in_array($p, $cargosPermitidos, true)
+        )));
+        $perfisFinais = array_values(array_unique(array_merge([$cargo], $perfisAdicionais)));
         $senha       = $_POST['senha'] ?? '';
         $confirma    = $_POST['senha_confirma'] ?? '';
         $ativo       = isset($_POST['ativo']) ? 1 : 0;
@@ -58,8 +64,8 @@ switch ($action) {
         $dataUltimaAvaliacao       = trim((string)($_POST['data_ultima_avaliacao_competencia'] ?? '')) ?: null;
         $motivoAlteracaoSgq        = trim((string)($_POST['motivo_alteracao_sgq'] ?? ''));
 
-        // Credenciais técnicas marítimas se aplicam exclusivamente ao perfil Vistoriador
-        if ($cargo !== 'VISTORIADOR') {
+        // Credenciais técnicas marítimas se aplicam ao perfil Vistoriador (principal ou adicional)
+        if (!in_array('VISTORIADOR', $perfisFinais, true)) {
             $statusSgq                 = 'QUALIFICADO';
             $registroConselhoTipo      = null;
             $registroConselhoNumero    = null;
@@ -253,14 +259,24 @@ switch ($action) {
                 }
 
                 try {
+                    $pdo->prepare("DELETE FROM usuario_perfis WHERE usuario_id = :usuario_id")->execute([':usuario_id' => $id]);
                     $stmtPerfil = $pdo->prepare("INSERT IGNORE INTO usuario_perfis (usuario_id, perfil) VALUES (:usuario_id, :perfil)");
-                    $stmtPerfil->execute([':usuario_id' => $id, ':perfil' => $cargo]);
+                    foreach ($perfisFinais as $perfilItem) {
+                        $stmtPerfil->execute([':usuario_id' => $id, ':perfil' => $perfilItem]);
+                    }
+                    if (function_exists('registrarAuditoria')) {
+                        registrarAuditoria($pdo, 'USUARIOS', 'ATUALIZAR_PAPEIS', $id, 'Perfis atribuídos: ' . implode(', ', $perfisFinais));
+                    }
                 } catch (Throwable $e) {
                     // Compatibilidade quando a migration de perfis ainda nao foi aplicada.
                 }
                 if ($cargoAnterior !== $cargo) {
                     try { aplicarPermissoesPadraoUsuario($pdo, $id, $cargo); } catch (Throwable $e) { error_log('Erro ao aplicar permissoes padrao: '.$e->getMessage()); }
                 }
+                // Papéis adicionais: conceder os módulos padrão de cada papel extra.
+                // Vale após trocar o cargo principal (que zera tudo para o novo padrão)
+                // e quando o cargo não mudou (papel recém-atribuído).
+                try { aplicarPermissoesPapeisAdicionais($pdo, $id, $perfisAdicionais, $cargo); } catch (Throwable $e) { error_log('Erro ao aplicar permissoes de papeis adicionais: '.$e->getMessage()); }
                 financeiroSalvarVinculosUsuario($pdo, $id, $escritoriosIds, $escritorioPrincipalId);
                 setMensagem('success', 'Usuario atualizado com sucesso!');
             } else {
@@ -316,11 +332,16 @@ switch ($action) {
 
                 try {
                     $stmtPerfil = $pdo->prepare("INSERT IGNORE INTO usuario_perfis (usuario_id, perfil) VALUES (:usuario_id, :perfil)");
-                    $stmtPerfil->execute([':usuario_id' => $novoUsuarioId, ':perfil' => $cargo]);
+                    foreach ($perfisFinais as $perfilItem) {
+                        $stmtPerfil->execute([':usuario_id' => $novoUsuarioId, ':perfil' => $perfilItem]);
+                    }
                 } catch (Throwable $e) {
                     // Compatibilidade quando a migration de perfis ainda nao foi aplicada.
                 }
                 try { aplicarPermissoesPadraoUsuario($pdo, $novoUsuarioId, $cargo); } catch (Throwable $e) { error_log('Erro ao aplicar permissoes padrao: '.$e->getMessage()); }
+                if (!empty($perfisAdicionais)) {
+                    try { aplicarPermissoesPapeisAdicionais($pdo, $novoUsuarioId, $perfisAdicionais, $cargo); } catch (Throwable $e) { error_log('Erro ao aplicar permissoes de papeis adicionais: '.$e->getMessage()); }
+                }
                 financeiroSalvarVinculosUsuario($pdo, $novoUsuarioId, $escritoriosIds, $escritorioPrincipalId);
                 setMensagem('success', 'Usuario criado com sucesso!');
             }
@@ -478,6 +499,55 @@ switch ($action) {
         }
 
         redirecionar(APP_URL . 'usuarios');
+        break;
+
+    // ==============================
+    // SALVAR MATRIZ DE PERMISSOES (modulo x acao)
+    // ==============================
+    case 'salvar_permissoes':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            setMensagem('error', 'Requisicao invalida.');
+            redirecionar(APP_URL . 'usuarios');
+        }
+        if (!verificarCSRF($_POST['csrf_token'] ?? '')) {
+            setMensagem('error', 'Token de seguranca invalido.');
+            redirecionar(APP_URL . 'usuarios');
+        }
+        $alvoId = trim($_POST['usuario_id'] ?? '');
+        $permissoesPost = (array)($_POST['permissoes'] ?? []);
+        if ($alvoId === '') {
+            setMensagem('error', 'Usuario nao informado.');
+            redirecionar(APP_URL . 'usuarios');
+        }
+        try {
+            $stmtAlvo = $pdo->prepare('SELECT id, nome, cargo FROM usuarios WHERE id = :id AND excluido_em IS NULL LIMIT 1');
+            $stmtAlvo->execute([':id' => $alvoId]);
+            $alvo = $stmtAlvo->fetch(PDO::FETCH_ASSOC);
+            if (!$alvo) {
+                setMensagem('error', 'Usuario nao encontrado.');
+                redirecionar(APP_URL . 'usuarios');
+            }
+            $modulosValidos = array_flip(todasPermissoesSistema());
+            $pdo->beginTransaction();
+            $stmtPerm = $pdo->prepare('INSERT INTO usuario_permissoes (usuario_id, permissao, permitido) VALUES (:usuario_id, :permissao, :permitido) ON DUPLICATE KEY UPDATE permitido = VALUES(permitido)');
+            foreach ($modulosValidos as $modulo => $_v) {
+                $acoes = (array)($permissoesPost[$modulo] ?? []);
+                $ver = !empty($acoes['ver']) ? 1 : 0;
+                $gerenciar = !empty($acoes['gerenciar']) ? 1 : 0;
+                $stmtPerm->execute([':usuario_id' => $alvoId, ':permissao' => $modulo, ':permitido' => $ver]);
+                $stmtPerm->execute([':usuario_id' => $alvoId, ':permissao' => $modulo . '_gerenciar', ':permitido' => $gerenciar]);
+            }
+            if (function_exists('registrarAuditoria')) {
+                registrarAuditoria($pdo, 'USUARIOS', 'ATUALIZAR_PERMISSOES', $alvoId, 'Matriz de permissões atualizada para ' . $alvo['nome']);
+            }
+            $pdo->commit();
+            setMensagem('success', 'Matriz de permissões atualizada para ' . $alvo['nome'] . '.');
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Erro ao salvar matriz de permissoes: ' . $e->getMessage());
+            setMensagem('error', 'Erro ao salvar permissões. Tente novamente.');
+        }
+        redirecionar(APP_URL . 'usuarios/permissoes?usuario_id=' . urlencode($alvoId));
         break;
 
     default:
