@@ -49,6 +49,18 @@ if (!empty($id)) {
     }
 }
 
+// Pasta digital: nome de quem alterou o link pela ultima vez (auditoria).
+$pastaDigitalAlteradoPorNome = '';
+if ($isEdicao && !empty($embarcacao['pasta_digital_atualizado_por'])) {
+    try {
+        $stmtPasta = $pdo->prepare("SELECT nome FROM usuarios WHERE id = :id LIMIT 1");
+        $stmtPasta->execute([':id' => $embarcacao['pasta_digital_atualizado_por']]);
+        $pastaDigitalAlteradoPorNome = (string)($stmtPasta->fetchColumn() ?: '');
+    } catch (Exception $e) {
+        // Colunas da migration 139 ainda nao aplicadas: ignora a auditoria.
+    }
+}
+
 // Preservar valores de envio anterior caso tenha ocorrido erro de validação
 $valoresPreservados = $_SESSION['mensagem']['valores'] ?? [];
 if (!empty($valoresPreservados)) {
@@ -415,11 +427,16 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
 
 <div class="conteudo-principal">
     <div class="card" style="max-width: 900px; margin: 0 auto;">
-        <div class="card-header">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h3 style="color: var(--cor-destaque); margin: 0;">
                 <i class="fas <?php echo $isEdicao ? 'fa-edit' : 'fa-plus-circle'; ?>"></i>
                 <?php echo $isEdicao ? 'Editar Embarcação' : 'Nova Embarcação'; ?>
             </h3>
+            <?php if ($isEdicao && podeAcessar('documentos')): ?>
+                <a href="<?php echo APP_URL; ?>documentos?embarcacao_id=<?php echo urlencode($embarcacao['id']); ?>" class="btn btn-primary btn-sm" title="Ver todos os documentos desta embarcação">
+                    <i class="fas fa-folder-open"></i> Documentos
+                </a>
+            <?php endif; ?>
         </div>
         <div class="card-body">
             <!-- Banner de Alerta SGQ ISO 9001:2015 & NORMAM -->
@@ -445,6 +462,7 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                 <input type="hidden" name="csrf_token" value="<?php echo h($csrf); ?>">
                 <input type="hidden" name="_submission_token" value="<?php echo h(bin2hex(random_bytes(24))); ?>">
                 <input type="hidden" name="id" value="<?php echo h($embarcacao['id'] ?? ''); ?>">
+                <input type="hidden" name="origem_dados_teste" id="origem_dados_teste" value="0">
                 <input type="hidden" name="aba" id="input_aba_ativa_emb" value="<?php echo h($_GET['aba'] ?? 'tab-gerais'); ?>">
 
                 <?php if ($dadosTesteAtivos && !$isEdicao): ?>
@@ -574,6 +592,22 @@ $marcas_linha_carga = ['T', 'V', 'I', 'IAN', 'AD', 'ADT'];
                     <div class="form-group">
                         <label for="observacoes"><i class="fas fa-sticky-note"></i> Observacoes</label>
                         <textarea id="observacoes" name="observacoes" rows="3"><?php echo h($embarcacao['observacoes'] ?? ''); ?></textarea>
+                    </div>
+
+                    <div class="form-group" style="border: 1px solid var(--cor-borda); border-radius: 10px; padding: 14px; background: rgba(9,155,112,.04);">
+                        <label for="pasta_digital_url"><i class="fas fa-folder-open"></i> Pasta digital da embarcação</label>
+                        <div style="display: flex; gap: 8px; align-items: stretch;">
+                            <input type="url" id="pasta_digital_url" name="pasta_digital_url" maxlength="1000" value="<?php echo h($embarcacao['pasta_digital_url'] ?? ''); ?>" placeholder="https://drive.google.com/drive/folders/... ou endereço do servidor" style="flex: 1;">
+                            <?php if (!empty($embarcacao['pasta_digital_url'])): ?>
+                                <a href="<?php echo h($embarcacao['pasta_digital_url']); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                    <i class="fas fa-external-link-alt"></i> Abrir pasta
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                        <small class="text-muted">Link da pasta onde ficam projetos, desenhos, fotos e documentos digitalizados desta embarcação. O acesso à pasta depende das permissões do serviço de armazenamento; o login no ERP não concede acesso automático. A escolha entre Google Drive e armazenamento próprio ainda está pendente — por enquanto, apenas o link é guardado, sem migração de arquivos.</small>
+                        <?php if (!empty($embarcacao['pasta_digital_atualizado_em'])): ?>
+                            <small class="text-muted" style="display: block; margin-top: 6px;"><i class="fas fa-history"></i> Última alteração do link: <?= h($pastaDigitalAlteradoPorNome ?: 'usuário') ?> em <?= h(date('d/m/Y H:i', strtotime($embarcacao['pasta_digital_atualizado_em']))) ?>.</small>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -1705,6 +1739,10 @@ function preencherFormularioComDadosTeste() {
         seletor.focus();
         return;
     }
+
+    // Marca a origem: o servidor grava is_teste = 1 no cadastro criado.
+    const origemTeste = document.getElementById('origem_dados_teste');
+    if (origemTeste) origemTeste.value = '1';
 
     // Limpar mensagens e estados de erro anteriores
     const form = document.getElementById('formEmbarcacao');

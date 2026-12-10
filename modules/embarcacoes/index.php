@@ -195,7 +195,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         <td><?php echo h($e['ano'] ?? '-'); ?></td>
                         <td>
                             <div class="d-flex gap-1 justify-content-center" style="white-space: nowrap;">
-                                <a href="<?php echo APP_URL; ?>embarcacoes/form?id=<?php echo urlencode($e['id']); ?>" 
+                                <?php if (podeAcessar('documentos')): ?>
+                                <a href="<?php echo APP_URL; ?>documentos?embarcacao_id=<?php echo urlencode($e['id']); ?>"
+                                   class="btn btn-primary btn-sm" title="Documentos da embarcação">
+                                    <i class="fas fa-folder-open"></i>
+                                </a>
+                                <?php endif; ?>
+                                <a href="<?php echo APP_URL; ?>embarcacoes/form?id=<?php echo urlencode($e['id']); ?>"
                                    class="btn btn-secondary btn-sm" title="Editar">
                                     <i class="fas fa-edit"></i>
                                 </a>

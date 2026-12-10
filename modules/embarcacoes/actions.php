@@ -7,6 +7,7 @@
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../includes/dados_teste_embarcacoes.php';
 
 // Exigir login e permissao do modulo
 verificar_sessao();
@@ -107,6 +108,7 @@ switch ($action) {
         $estaleiro_nome = trim($_POST['estaleiro_nome'] ?? '');
         $estaleiro_cpf_cnpj = trim($_POST['estaleiro_cpf_cnpj'] ?? '');
         $estaleiro_endereco = trim($_POST['estaleiro_endereco'] ?? '');
+        $pasta_digital_url = trim($_POST['pasta_digital_url'] ?? '');
 
         // Tab Borda Livre
         $cnbl_tipo_embarcacao = trim($_POST['cnbl_tipo_embarcacao'] ?? '');
@@ -143,6 +145,16 @@ switch ($action) {
         if (!empty($ano) && ($ano < 1900 || $ano > 2099)) {
             $erros[] = 'O ano deve estar entre 1900 e 2099.';
             $errosCampos['ano'] = 'O ano deve estar entre 1900 e 2099.';
+        }
+
+        // Pasta digital: apenas link (sem acoplar provedor). Valida formato e esquema.
+        if ($pasta_digital_url !== '') {
+            $esquemaPasta = strtolower((string)(parse_url($pasta_digital_url, PHP_URL_SCHEME) ?? ''));
+            if (strlen($pasta_digital_url) > 1000 || filter_var($pasta_digital_url, FILTER_VALIDATE_URL) === false || !in_array($esquemaPasta, ['http', 'https'], true)) {
+                $msgPasta = 'O link da pasta digital deve ser uma URL válida começando com http:// ou https://.';
+                $erros[] = $msgPasta;
+                $errosCampos['pasta_digital_url'] = $msgPasta;
+            }
         }
 
         foreach ([
@@ -276,6 +288,7 @@ switch ($action) {
             ':estaleiro_nome' => $estaleiro_nome ?: null,
             ':estaleiro_cpf_cnpj' => $estaleiro_cpf_cnpj ?: null,
             ':estaleiro_endereco' => $estaleiro_endereco ?: null,
+            ':pasta_digital_url' => $pasta_digital_url ?: null,
             ':borda_livre_mm' => $borda_livre_mm !== '' ? (int)$borda_livre_mm : null,
             ':borda_livre_tipo' => $borda_livre_tipo ?: null,
             ':calado_maximo_m' => $calado_maximo_m !== '' ? (float)$calado_maximo_m : null,
@@ -311,6 +324,18 @@ switch ($action) {
                 $stmtAnt = $pdo->prepare("SELECT * FROM embarcacoes WHERE id = :id LIMIT 1");
                 $stmtAnt->execute([':id' => $id]);
                 $dadosAntigos = $stmtAnt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+                // Pasta digital: registra quem alterou o link e quando, so quando mudou.
+                $pastaAntiga = isset($dadosAntigos['pasta_digital_url']) ? (string)$dadosAntigos['pasta_digital_url'] : '';
+                $pastaNova = $pasta_digital_url;
+                $pastaMudou = $pastaAntiga !== $pastaNova;
+                if ($pastaMudou) {
+                    $dados[':pasta_digital_atualizado_em'] = date('Y-m-d H:i:s');
+                    $dados[':pasta_digital_atualizado_por'] = $_SESSION['usuario_id'] ?? null;
+                } else {
+                    $dados[':pasta_digital_atualizado_em'] = $dadosAntigos['pasta_digital_atualizado_em'] ?? null;
+                    $dados[':pasta_digital_atualizado_por'] = $dadosAntigos['pasta_digital_atualizado_por'] ?? null;
+                }
 
                 // Atualizar
                 $sql = "UPDATE embarcacoes SET 
@@ -365,6 +390,9 @@ switch ($action) {
                     estaleiro_nome = :estaleiro_nome,
                     estaleiro_cpf_cnpj = :estaleiro_cpf_cnpj,
                     estaleiro_endereco = :estaleiro_endereco,
+                    pasta_digital_url = :pasta_digital_url,
+                    pasta_digital_atualizado_em = :pasta_digital_atualizado_em,
+                    pasta_digital_atualizado_por = :pasta_digital_atualizado_por,
                     borda_livre_mm = :borda_livre_mm, 
                     borda_livre_tipo = :borda_livre_tipo, 
                     calado_maximo_m = :calado_maximo_m, 
@@ -395,6 +423,18 @@ switch ($action) {
                 $dados[':id'] = $id;
                 $stmt->execute($dados);
 
+                if ($pastaMudou) {
+                    $stmtHist = $pdo->prepare("INSERT INTO embarcacao_pasta_digital_historico (id, embarcacao_id, url_anterior, url_nova, alterado_por) VALUES (:id, :embarcacao_id, :anterior, :nova, :por)");
+                    $stmtHist->execute([
+                        ':id' => gerarUUID(),
+                        ':embarcacao_id' => $id,
+                        ':anterior' => $pastaAntiga !== '' ? $pastaAntiga : null,
+                        ':nova' => $pastaNova !== '' ? $pastaNova : null,
+                        ':por' => $_SESSION['usuario_id'] ?? null,
+                    ]);
+                    log_atividade('PASTA_DIGITAL_ALTERADA', 'Embarcacao ' . $nome . ': link da pasta digital alterado.');
+                }
+
                 if (function_exists('sgqRegistrarAuditoriaCadastral')) {
                     sgqRegistrarAuditoriaCadastral($pdo, 'EMBARCACAO', $id, 'ALTERACAO', $dadosAntigos, $dados, $_POST['motivo_alteracao'] ?? 'Edição de cadastro técnico da embarcação');
                 }
@@ -412,14 +452,29 @@ switch ($action) {
                 // Criar
                 $novoId = gerarUUID();
                 $sql = "INSERT INTO embarcacoes (
-                    id, nome, proprietario_id, cliente_id, proprietario, registro, tipo_embarcacao_id, tipo_embarcacao, cnbl_tipo_embarcacao, ano, porto_inscricao, numero_inscricao, indicativo_chamada, observacoes, possui_propulsao, fabricante_motor, modelo_motor, numero_motor, potencia_kw, material_casco, tipo_navegacao, area_navegacao, cnbl_area_navegacao, tipo_servico, autorizado_carga, numero_tripulantes, numero_passageiros_n1, numero_passageiros_n2, obs_passageiros, acessibilidade, comprimento_total, comprimento_casco, comprimento_lpp, pontal_moldado, boca_moldada, boca_maxima, arqueacao_bruta, arqueacao_liquida, metodo_arqueacao, cnarq_data_quilha, cnarq_calado_moldado_m, cnarq_espacos_incluidos_ab, cnarq_espacos_incluidos_al, cnarq_espacos_excluidos_m3, cnarq_data_local_arqueacao_original, cnarq_data_local_ultima_rearqueacao, local_construcao, numero_casco, porte_bruto, estaleiro_nome, estaleiro_cpf_cnpj, estaleiro_endereco, borda_livre_mm, borda_livre_tipo, calado_maximo_m, aresta_superior_linha_conves, centro_disco_situado, acrescimo_agua_salgada, dist_linha_conves_bico_proa, dist_linha_conves_abaixo_disco, marca_linha_carga_area1, marca_linha_carga_area2, comprimento_regra, contorno_co, comprimento_arqueacao_ca, pontal_arqueacao_h, pontal_arqueacao_hc, pontal_arqueacao_hl, data_batimento_quilha, calado_leve_av, calado_leve_ar, calado_leve_med, calado_carregado_av, calado_carregado_ar, calado_carregado_med, deslocamento_leve, deslocamento_carregado, criado_por
+                    id, nome, proprietario_id, cliente_id, proprietario, registro, tipo_embarcacao_id, tipo_embarcacao, cnbl_tipo_embarcacao, ano, porto_inscricao, numero_inscricao, indicativo_chamada, observacoes, possui_propulsao, fabricante_motor, modelo_motor, numero_motor, potencia_kw, material_casco, tipo_navegacao, area_navegacao, cnbl_area_navegacao, tipo_servico, autorizado_carga, numero_tripulantes, numero_passageiros_n1, numero_passageiros_n2, obs_passageiros, acessibilidade, comprimento_total, comprimento_casco, comprimento_lpp, pontal_moldado, boca_moldada, boca_maxima, arqueacao_bruta, arqueacao_liquida, metodo_arqueacao, cnarq_data_quilha, cnarq_calado_moldado_m, cnarq_espacos_incluidos_ab, cnarq_espacos_incluidos_al, cnarq_espacos_excluidos_m3, cnarq_data_local_arqueacao_original, cnarq_data_local_ultima_rearqueacao, local_construcao, numero_casco, porte_bruto, estaleiro_nome, estaleiro_cpf_cnpj, estaleiro_endereco, pasta_digital_url, pasta_digital_atualizado_em, pasta_digital_atualizado_por, borda_livre_mm, borda_livre_tipo, calado_maximo_m, aresta_superior_linha_conves, centro_disco_situado, acrescimo_agua_salgada, dist_linha_conves_bico_proa, dist_linha_conves_abaixo_disco, marca_linha_carga_area1, marca_linha_carga_area2, comprimento_regra, contorno_co, comprimento_arqueacao_ca, pontal_arqueacao_h, pontal_arqueacao_hc, pontal_arqueacao_hl, data_batimento_quilha, calado_leve_av, calado_leve_ar, calado_leve_med, calado_carregado_av, calado_carregado_ar, calado_carregado_med, deslocamento_leve, deslocamento_carregado, is_teste, criado_por
                 ) VALUES (
-                    :id, :nome, :proprietario_id, :cliente_id, :proprietario, :registro, :tipo_embarcacao_id, :tipo_embarcacao, :cnbl_tipo_embarcacao, :ano, :porto_inscricao, :numero_inscricao, :indicativo_chamada, :observacoes, :possui_propulsao, :fabricante_motor, :modelo_motor, :numero_motor, :potencia_kw, :material_casco, :tipo_navegacao, :area_navegacao, :cnbl_area_navegacao, :tipo_servico, :autorizado_carga, :numero_tripulantes, :numero_passageiros_n1, :numero_passageiros_n2, :obs_passageiros, :acessibilidade, :comprimento_total, :comprimento_casco, :comprimento_lpp, :pontal_moldado, :boca_moldada, :boca_maxima, :arqueacao_bruta, :arqueacao_liquida, :metodo_arqueacao, :cnarq_data_quilha, :cnarq_calado_moldado_m, :cnarq_espacos_incluidos_ab, :cnarq_espacos_incluidos_al, :cnarq_espacos_excluidos_m3, :cnarq_data_local_arqueacao_original, :cnarq_data_local_ultima_rearqueacao, :local_construcao, :numero_casco, :porte_bruto, :estaleiro_nome, :estaleiro_cpf_cnpj, :estaleiro_endereco, :borda_livre_mm, :borda_livre_tipo, :calado_maximo_m, :aresta_superior_linha_conves, :centro_disco_situado, :acrescimo_agua_salgada, :dist_linha_conves_bico_proa, :dist_linha_conves_abaixo_disco, :marca_linha_carga_area1, :marca_linha_carga_area2, :comprimento_regra, :contorno_co, :comprimento_arqueacao_ca, :pontal_arqueacao_h, :pontal_arqueacao_hc, :pontal_arqueacao_hl, :data_batimento_quilha, :calado_leve_av, :calado_leve_ar, :calado_leve_med, :calado_carregado_av, :calado_carregado_ar, :calado_carregado_med, :deslocamento_leve, :deslocamento_carregado, :criado_por
+                    :id, :nome, :proprietario_id, :cliente_id, :proprietario, :registro, :tipo_embarcacao_id, :tipo_embarcacao, :cnbl_tipo_embarcacao, :ano, :porto_inscricao, :numero_inscricao, :indicativo_chamada, :observacoes, :possui_propulsao, :fabricante_motor, :modelo_motor, :numero_motor, :potencia_kw, :material_casco, :tipo_navegacao, :area_navegacao, :cnbl_area_navegacao, :tipo_servico, :autorizado_carga, :numero_tripulantes, :numero_passageiros_n1, :numero_passageiros_n2, :obs_passageiros, :acessibilidade, :comprimento_total, :comprimento_casco, :comprimento_lpp, :pontal_moldado, :boca_moldada, :boca_maxima, :arqueacao_bruta, :arqueacao_liquida, :metodo_arqueacao, :cnarq_data_quilha, :cnarq_calado_moldado_m, :cnarq_espacos_incluidos_ab, :cnarq_espacos_incluidos_al, :cnarq_espacos_excluidos_m3, :cnarq_data_local_arqueacao_original, :cnarq_data_local_ultima_rearqueacao, :local_construcao, :numero_casco, :porte_bruto, :estaleiro_nome, :estaleiro_cpf_cnpj, :estaleiro_endereco, :pasta_digital_url, :pasta_digital_atualizado_em, :pasta_digital_atualizado_por, :borda_livre_mm, :borda_livre_tipo, :calado_maximo_m, :aresta_superior_linha_conves, :centro_disco_situado, :acrescimo_agua_salgada, :dist_linha_conves_bico_proa, :dist_linha_conves_abaixo_disco, :marca_linha_carga_area1, :marca_linha_carga_area2, :comprimento_regra, :contorno_co, :comprimento_arqueacao_ca, :pontal_arqueacao_h, :pontal_arqueacao_hc, :pontal_arqueacao_hl, :data_batimento_quilha, :calado_leve_av, :calado_leve_ar, :calado_leve_med, :calado_carregado_av, :calado_carregado_ar, :calado_carregado_med, :deslocamento_leve, :deslocamento_carregado, :is_teste, :criado_por
                 )";
                 $stmt = $pdo->prepare($sql);
                 $dados[':id'] = $novoId;
                 $dados[':criado_por'] = $_SESSION['usuario_id'];
+                // Origem de teste: so vale na criacao e com o modo de dados de teste ativo.
+                $dados[':is_teste'] = (($_POST['origem_dados_teste'] ?? '') === '1' && dadosTesteEmbarcacoesAtivos($pdo)) ? 1 : 0;
+                $dados[':pasta_digital_atualizado_em'] = $pasta_digital_url !== '' ? date('Y-m-d H:i:s') : null;
+                $dados[':pasta_digital_atualizado_por'] = $pasta_digital_url !== '' ? ($_SESSION['usuario_id'] ?? null) : null;
                 $stmt->execute($dados);
+
+                if ($pasta_digital_url !== '') {
+                    $stmtHist = $pdo->prepare("INSERT INTO embarcacao_pasta_digital_historico (id, embarcacao_id, url_anterior, url_nova, alterado_por) VALUES (:id, :embarcacao_id, :anterior, :nova, :por)");
+                    $stmtHist->execute([
+                        ':id' => gerarUUID(),
+                        ':embarcacao_id' => $novoId,
+                        ':anterior' => null,
+                        ':nova' => $pasta_digital_url,
+                        ':por' => $_SESSION['usuario_id'] ?? null,
+                    ]);
+                }
 
                 if (function_exists('sgqRegistrarAuditoriaCadastral')) {
                     sgqRegistrarAuditoriaCadastral($pdo, 'EMBARCACAO', $novoId, 'CRIACAO', null, $dados, 'Cadastro inicial da embarcação');

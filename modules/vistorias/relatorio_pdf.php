@@ -33,6 +33,7 @@ $stmt = $pdo->prepare("
            arm.nome AS armador_nome,
            a.local AS local_vistoria, a.data_vistoria AS a_data_vistoria, a.tipo_vistoria AS agendamento_tipo_vistoria,
            a.vistoriador_id AS agendamento_vistoriador_id,
+           uv.nome AS vistoriador_nome,
            va.numero AS relatorio_anterior_numero,
            u.nome AS assinante_nome, '' AS assinante_registro, 'Engenheiro Naval' AS assinante_titulo
     FROM vistorias v
@@ -42,6 +43,7 @@ $stmt = $pdo->prepare("
     LEFT JOIN agendamentos a ON v.agendamento_id = a.id
     LEFT JOIN vistorias va ON v.relatorio_anterior_id = va.id
     LEFT JOIN usuarios u ON v.criado_por = u.id
+    LEFT JOIN usuarios uv ON uv.id = a.vistoriador_id
     WHERE v.id = :id
 ");
 $stmt->execute([':id' => $id]);
@@ -151,6 +153,42 @@ foreach ($stmtChecklistPdf->fetchAll(PDO::FETCH_ASSOC) as $checklistExigencia) {
     $catalogosJaExibidos[$catalogoId] = true;
 }
 $exigencias = calcularNumerosOrigemExigencias($pdo, $exigencias);
+
+// ---------------------------------------------------------------------------
+// CHECKLIST DE VISTORIA (formal): carga do resumo + itens respondidos.
+// Total = itens ativos do catalogo do vistoriador; respostas desta vistoria
+// agrupadas por categoria. Itens sem resposta = total - respondidos.
+// (A secao CHECKLIST DE VISTORIA abaixo usa $checklistResumo e
+// $checklistPorCategoria; sem esta carga ela sempre diria que o checklist
+// nao foi preenchido.)
+// ---------------------------------------------------------------------------
+$checklistResumo = ['total' => 0, 'conforme' => 0, 'nao_conforme' => 0, 'nao_se_aplica' => 0, 'sem_resposta' => 0];
+$checklistPorCategoria = [];
+$checklistResumo['total'] = (int)$pdo->query("SELECT COUNT(*) FROM exigencias_catalogo WHERE ativo = 1")->fetchColumn();
+$stmtChecklistResp = $pdo->prepare("
+    SELECT r.status, r.observacao, r.sem_prazo,
+           c.codigo_interno, c.descricao,
+           COALESCE(NULLIF(TRIM(r.item_normam), ''), c.item_normam) AS resp_normam,
+           c.item_normam AS cat_normam,
+           COALESCE(cat.nome, 'Sem categoria') AS categoria_nome
+      FROM vistoria_checklist_respostas r
+      JOIN exigencias_catalogo c ON c.id = r.catalogo_id
+      LEFT JOIN exigencias_categorias cat ON cat.id = c.categoria_id
+     WHERE r.vistoria_id = :id
+     ORDER BY categoria_nome ASC, c.ordem_exibicao ASC, c.codigo_interno ASC
+");
+$stmtChecklistResp->execute([':id' => $id]);
+$checklistRespondidos = 0;
+foreach ($stmtChecklistResp->fetchAll(PDO::FETCH_ASSOC) as $respCheck) {
+    $checklistRespondidos++;
+    $statusCheck = (string)($respCheck['status'] ?? '');
+    if ($statusCheck === 'CONFORME') $checklistResumo['conforme']++;
+    elseif ($statusCheck === 'NAO_CONFORME') $checklistResumo['nao_conforme']++;
+    elseif ($statusCheck === 'NAO_SE_APLICA') $checklistResumo['nao_se_aplica']++;
+    $checklistPorCategoria[(string)($respCheck['categoria_nome'] ?? 'Sem categoria')][] = $respCheck;
+}
+$checklistResumo['sem_resposta'] = max(0, $checklistResumo['total'] - $checklistRespondidos);
+
 
 // Carregar autoloader do Composer (inclui TCPDF automaticamente)
 $autoload_path = __DIR__ . '/../../vendor/autoload.php';
@@ -333,7 +371,16 @@ if (!class_exists('RelatorioVistoriaPDF')) {
             $this->paginaInicioObservacoes = 0;
         }
         public function Footer() {
-            // Vazio para não imprimir rodapé
+            // Frente 4: rodapé discreto (mesmo padrão do comprovante de protocolo).
+            $this->SetY(-14);
+            $this->SetDrawColor(200, 215, 210);
+            $this->SetLineWidth(0.2);
+            $this->Line(15, $this->GetY(), 195, $this->GetY());
+            $this->Ln(1.5);
+            $this->SetTextColor(85, 105, 98);
+            $this->SetFont('helvetica', '', 7);
+            $this->Cell(90, 4, 'Relatório de Vistorias ' . $this->numero . ' · Amazon Certificadora', 0, 0, 'L');
+            $this->Cell(92, 4, 'Página ' . $this->getAliasNumPage() . ' de ' . $this->getAliasNbPages(), 0, 0, 'R');
         }
         
         // Remove a marca d'água invisível nativa do TCPDF
@@ -546,7 +593,74 @@ foreach ($blocos as $bloco_id => $bloco_nome) {
 
 $pdf->Ln(6);
 
+// ---------------------------------------------------------------------------
+// CHECKLIST DE VISTORIA (formal): resumo + itens respondidos por categoria.
+// As nao conformidades ja aparecem como exigencias acima; aqui fica o
+// registro completo do que foi verificado, do que nao se aplica e do que
+// ficou pendente de preenchimento.
+// ---------------------------------------------------------------------------
+$pdf->SetFont('helvetica', 'B', 10);
+$pdf->Cell(0, 6, 'CHECKLIST DE VISTORIA', 0, 1, 'C');
+$vistoriadorPdf = trim((string)($v['vistoriador_nome'] ?? '')) !== '' ? $v['vistoriador_nome'] : ($v['assinante_nome'] ?? '');
+$pdf->SetFont('helvetica', '', 8.5);
+$pdf->Cell(0, 5, 'Vistoriador: ' . $vistoriadorPdf . '  ·  Data da vistoria: ' . formatarDataBR($v['data_vistoria']) . '  ·  Catálogo do vistoriador (NORMAM)', 0, 1, 'L');
+$pdf->Ln(2);
+
+$tabelaResumoChecklist = '<table border="1" cellpadding="4" cellspacing="0"><thead><tr>'
+    . '<th width="20%" align="center">Itens do catálogo</th>'
+    . '<th width="20%" align="center">Verificados (conformes)</th>'
+    . '<th width="20%" align="center">Não conformes (exigências)</th>'
+    . '<th width="20%" align="center">Não se aplica</th>'
+    . '<th width="20%" align="center">Sem resposta (pendentes)</th>'
+    . '</tr></thead><tbody><tr>'
+    . '<td align="center"><b>' . $checklistResumo['total'] . '</b></td>'
+    . '<td align="center"><b>' . $checklistResumo['conforme'] . '</b></td>'
+    . '<td align="center"><b>' . $checklistResumo['nao_conforme'] . '</b></td>'
+    . '<td align="center"><b>' . $checklistResumo['nao_se_aplica'] . '</b></td>'
+    . '<td align="center"><b>' . $checklistResumo['sem_resposta'] . '</b></td>'
+    . '</tr></tbody></table>';
+$pdf->SetFont('helvetica', '', 8.5);
+$pdf->writeHTML($tabelaResumoChecklist, true, false, true, false, '');
+$pdf->Ln(3);
+
+if (empty($checklistPorCategoria)) {
+    $pdf->SetFont('helvetica', 'I', 8.5);
+    $pdf->Cell(0, 6, 'Checklist não preenchido nesta vistoria.', 0, 1, 'L');
+} else {
+    $rotuloStatusChecklist = ['CONFORME' => 'Conforme', 'NAO_CONFORME' => 'Não conforme', 'NAO_SE_APLICA' => 'Não se aplica'];
+    foreach ($checklistPorCategoria as $categoriaCheck => $itensCheck) {
+        $htmlCheck = '<table border="1" cellpadding="3" cellspacing="0"><thead>'
+            . '<tr><th colspan="5" align="left">' . htmlspecialchars($categoriaCheck, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</th></tr>'
+            . '<tr><th width="12%" align="center">Item</th><th width="42%" align="left">Descrição verificada</th><th width="18%" align="center">Item da NORMAM</th><th width="12%" align="center">Resultado</th><th width="16%" align="left">Observação</th></tr>'
+            . '</thead><tbody>';
+        foreach ($itensCheck as $itemCheck) {
+            $obsCheck = trim((string)($itemCheck['observacao'] ?? ''));
+            if (($itemCheck['status'] ?? '') === 'NAO_CONFORME' && !empty($itemCheck['sem_prazo'])) {
+                $obsCheck = trim($obsCheck . ' (A/S — antes de suspender)');
+            }
+            if ($obsCheck === '') $obsCheck = '-';
+            $htmlCheck .= '<tr nobr="true">'
+                . '<td align="center">' . htmlspecialchars((string)($itemCheck['codigo_interno'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>'
+                . '<td align="left">' . htmlspecialchars((string)($itemCheck['descricao'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>'
+                . '<td align="center">' . htmlspecialchars((string)($itemCheck['resp_normam'] ?? $itemCheck['cat_normam'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>'
+                . '<td align="center">' . htmlspecialchars($rotuloStatusChecklist[$itemCheck['status']] ?? (string)($itemCheck['status'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>'
+                . '<td align="left">' . htmlspecialchars($obsCheck, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>'
+                . '</tr>';
+        }
+        $htmlCheck .= '</tbody></table>';
+        $pdf->SetFont('helvetica', '', 8);
+        $pdf->writeHTML($htmlCheck, true, false, true, false, '');
+        $pdf->Ln(2);
+    }
+}
+if ($checklistResumo['sem_resposta'] > 0) {
+    $pdf->SetFont('helvetica', 'I', 8.5);
+    $pdf->MultiCell(0, 4, 'Itens do checklist sem resposta (' . $checklistResumo['sem_resposta'] . ') permanecem pendentes de preenchimento pelo vistoriador e não constam como verificados neste relatório.', 0, 'L');
+}
+$pdf->Ln(3);
+
 // Observações em tabela numerada, calculadas da cadeia auditável.
+
 $observacoesPdf = [];
 $tipoObjetivo = $ehRelatorioCumprimentoPdf
     ? ($retornoTipoPdf === 'AS' ? 'verificação de cumprimento de exigências A/S' : 'verificação de cumprimento de exigências')
