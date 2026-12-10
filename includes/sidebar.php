@@ -11,6 +11,34 @@ $pagina_atual = ltrim($path, '/') ?: 'dashboard';
 if (!function_exists('isActive')) {
     function isActive($page, $pagina_atual) { return $pagina_atual === $page ? ' active' : ''; }
 }
+// Seções recolhíveis do menu (acordeão, plano menu recolhível 2026-12-10):
+// qual seção contém a página atual. O servidor abre só essa seção (.open);
+// sem item ativo na página (ex.: Dashboard), nenhuma abre pelo servidor e
+// o JS abre a última seção aberta manualmente (localStorage), se houver.
+// Reusa as mesmas condições de ativo já usadas por cada item abaixo.
+$secOperacaoAtivo = strpos($pagina_atual, 'agendamentos') === 0
+    || (strpos($pagina_atual, 'vistorias') === 0 && strpos($pagina_atual, 'vistorias/manual') !== 0)
+    || strpos($pagina_atual, 'documentacao') === 0
+    || $pagina_atual === 'documentos'
+    || strpos($pagina_atual, 'certificados') === 0
+    || strpos($pagina_atual, 'documentos-vencidos') === 0
+    || $pagina_atual === 'minhas-assinaturas';
+$secEngenhariaAtivo = (strpos($pagina_atual, 'protocolos') === 0 && strpos($pagina_atual, 'protocolos/manual') !== 0)
+    || (strpos($pagina_atual, 'analises-planos') === 0 && strpos($pagina_atual, 'analises-planos/manual') !== 0);
+$secCadastrosAtivo = strpos($pagina_atual, 'clientes') === 0
+    || strpos($pagina_atual, 'armadores') === 0
+    || strpos($pagina_atual, 'proprietarios') === 0
+    || strpos($pagina_atual, 'despachantes') === 0
+    || strpos($pagina_atual, 'embarcacoes') === 0;
+$secComercialAtivo = strpos($pagina_atual, 'comercial') === 0 || strpos($pagina_atual, 'servicos') === 0;
+$secFinanceiroAtivo = strpos($pagina_atual, 'financeiro') === 0;
+$secComunicacaoAtivo = strpos($pagina_atual, 'gestao-acessos-portal') === 0
+    || strpos($pagina_atual, 'portal-clientes') === 0
+    || strpos($pagina_atual, 'emails') === 0
+    || strpos($pagina_atual, 'feedback') === 0;
+$secSgqAtivo = strpos($pagina_atual, 'sgq') === 0;
+$secConfigAtivo = (strpos($pagina_atual, 'configuracoes') === 0 && strpos($pagina_atual, 'configuracoes/financeiro') !== 0)
+    || strpos($pagina_atual, 'auditoria') === 0;
 ?>
 <style>
 /* Busca rápida no menu lateral */
@@ -108,8 +136,13 @@ if (!function_exists('isActive')) {
             || (strpos($pagina_atual, 'vistorias') === 0 && strpos($pagina_atual, 'vistorias/manual') !== 0)
             || isActive('documentacao/aprovacao_relatorios', $pagina_atual) !== '';
         ?>
+        <div class="nav-section<?= $secOperacaoAtivo ? ' open' : '' ?>" data-section="operacao">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secOperacaoAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-operacao">
+                <span class="nav-section-title">OPERAÇÃO NAVAL</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-operacao">
         <?php if ($temVistoriasGrupo): ?>
-            <div class="nav-group-label">OPERAÇÃO NAVAL</div>
                 
                     <?php if (podeAcessar('agendamentos')): ?>
                         <a href="<?= APP_URL ?>agendamentos/calendario" class="nav-item<?= strpos($pagina_atual,'agendamentos')===0 ? ' active' : '' ?>" data-label="Agendamentos"><i class="fa-solid fa-calendar-days"></i><span class="nav-text">Agendamentos</span></a>
@@ -146,13 +179,9 @@ if (!function_exists('isActive')) {
             </a>
         <?php endif; ?>
         <?php if (podeAcessar('documentos_vencidos')): ?>
-            <?php $totalBadgeDocsVenc = function_exists('obterTotalDocumentosVencidos') ? obterTotalDocumentosVencidos($pdo) : 0; ?>
             <a href="<?= APP_URL ?>documentos-vencidos" class="nav-item<?= (strpos($pagina_atual,'documentos-vencidos')===0) ? ' active' : '' ?>" data-label="Documentos Vencidos">
                 <i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i>
                 <span class="nav-text">Documentos Vencidos</span>
-                <?php if ($totalBadgeDocsVenc > 0): ?>
-                    <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.68rem; padding: 0.22rem 0.5rem; font-weight: 700;"><?= $totalBadgeDocsVenc ?></span>
-                <?php endif; ?>
             </a>
         <?php endif; ?>
         <?php if ($temModelosEstatutarios): ?>
@@ -191,10 +220,17 @@ if (!function_exists('isActive')) {
             <i class="fa-solid fa-file-signature"></i>
             <span class="nav-text">Minhas assinaturas</span>
         </a>
+            </div>
+        </div>
 
         <!-- 3. ENGENHARIA & CAPITANIA -->
         <?php if (podeAcessar('protocolos_documentais') || podeAcessar('analise_planos') || podeAcessar('configuracoes_normam202')): ?>
-            <div class="nav-group-label">ENGENHARIA & CAPITANIA</div>
+        <div class="nav-section<?= $secEngenhariaAtivo ? ' open' : '' ?>" data-section="engenharia">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secEngenhariaAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-engenharia">
+                <span class="nav-section-title">ENGENHARIA &amp; CAPITANIA</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-engenharia">
             <?php if (podeAcessar('protocolos_documentais')): ?>
                 <a href="<?= APP_URL ?>protocolos" class="nav-item<?= (strpos($pagina_atual,'protocolos')===0 && strpos($pagina_atual,'protocolos/configuracoes')!==0 && strpos($pagina_atual,'protocolos/manual')!==0)?' active':'' ?>" data-label="Protocolos documentais">
                     <i class="fa-solid fa-folder-tree"></i>
@@ -219,11 +255,18 @@ if (!function_exists('isActive')) {
                     <span class="nav-text">Banco NORMAM</span>
                 </a>
             <?php endif; ?>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 4. CADASTROS -->
         <?php if (podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes') || podeAcessar('embarcacoes')): ?>
-            <div class="nav-group-label">CADASTROS</div>
+        <div class="nav-section<?= $secCadastrosAtivo ? ' open' : '' ?>" data-section="cadastros">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secCadastrosAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-cadastros">
+                <span class="nav-section-title">CADASTROS</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-cadastros">
             <?php if (podeAcessar('clientes') || podeAcessar('armadores') || podeAcessar('proprietarios') || podeAcessar('despachantes')): ?>
                 <a href="<?= APP_URL ?>clientes" class="nav-item<?= (strpos($pagina_atual,'clientes')===0 || strpos($pagina_atual,'armadores')===0 || strpos($pagina_atual,'proprietarios')===0 || strpos($pagina_atual,'despachantes')===0)?' active':'' ?>" data-label="Clientes e Armadores">
                     <i class="fa-solid fa-users-gear"></i>
@@ -236,11 +279,18 @@ if (!function_exists('isActive')) {
                     <span class="nav-text">Embarcações</span>
                 </a>
             <?php endif; ?>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 5. COMERCIAL -->
         <?php if (podeAcessar('comercial') || podeAcessar('servicos')): ?>
-            <div class="nav-group-label">COMERCIAL</div>
+        <div class="nav-section<?= $secComercialAtivo ? ' open' : '' ?>" data-section="comercial">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secComercialAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-comercial">
+                <span class="nav-section-title">COMERCIAL</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-comercial">
             <?php if (podeAcessar('comercial')): ?>
                 <a href="<?= APP_URL ?>comercial" class="nav-item<?= isActive('comercial',$pagina_atual) ?>" data-label="Propostas">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -253,11 +303,18 @@ if (!function_exists('isActive')) {
                     <span class="nav-text">Serviços</span>
                 </a>
             <?php endif; ?>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 6. FINANCEIRO -->
         <?php if (podeAcessar('financeiro')): ?>
-            <div class="nav-group-label">FINANCEIRO</div>
+        <div class="nav-section<?= $secFinanceiroAtivo ? ' open' : '' ?>" data-section="financeiro">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secFinanceiroAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-financeiro">
+                <span class="nav-section-title">FINANCEIRO</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-financeiro">
             <a href="<?= APP_URL ?>financeiro" class="nav-item<?= (isActive('financeiro',$pagina_atual) && !isActive('financeiro/relatorios',$pagina_atual)) ?>" data-label="Lançamentos">
                 <i class="fa-solid fa-coins"></i>
                 <span class="nav-text">Lançamentos</span>
@@ -266,6 +323,8 @@ if (!function_exists('isActive')) {
                 <i class="fa-solid fa-chart-line"></i>
                 <span class="nav-text">Relatórios</span>
             </a>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 7. RH / EQUIPE & MANUAIS -->
@@ -287,7 +346,12 @@ if (!function_exists('isActive')) {
             || strpos($pagina_atual, 'protocolos/manual') === 0;
         ?>
         <?php if ($temRhGrupo): ?>
-            <div class="nav-group-label">RH / EQUIPE</div>
+        <div class="nav-section<?= $rhGrupoAtivo ? ' open' : '' ?>" data-section="rh">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $rhGrupoAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-rh">
+                <span class="nav-section-title">RH / EQUIPE</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-rh">
             <div class="nav-group">
                 <a href="#" class="nav-item<?= $rhGrupoAtivo ? ' active' : '' ?>" data-label="RH e Equipe" onclick="this.parentElement.querySelector('.nav-submenu').classList.toggle('open');this.querySelector('.nav-chevron')?.classList.toggle('rotated');return false;">
                     <i class="fa-solid fa-id-card-clip"></i>
@@ -315,11 +379,18 @@ if (!function_exists('isActive')) {
                     <?php endif; ?>
                 </div>
             </div>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 8. COMUNICAÇÃO & PORTAL -->
         <?php if (podeAcessar('gestao_acessos_portal') || podeAcessar('portal_clientes') || podeAcessar('emails')): ?>
-            <div class="nav-group-label">COMUNICAÇÃO & PORTAL</div>
+        <div class="nav-section<?= $secComunicacaoAtivo ? ' open' : '' ?>" data-section="comunicacao">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secComunicacaoAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-comunicacao">
+                <span class="nav-section-title">COMUNICAÇÃO &amp; PORTAL</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-comunicacao">
             <?php if (podeAcessar('gestao_acessos_portal') || podeAcessar('portal_clientes')): ?>
                 <a href="<?= APP_URL ?>gestao-acessos-portal" class="nav-item<?= (isActive('gestao-acessos-portal',$pagina_atual) || isActive('portal-clientes',$pagina_atual)) ?>" data-label="Gestão de Acessos ao Portal">
                     <i class="fa-solid fa-user-shield"></i>
@@ -336,6 +407,8 @@ if (!function_exists('isActive')) {
                 <i class="fa-regular fa-comments"></i>
                 <span class="nav-text">Feedback</span>
             </a>
+            </div>
+        </div>
         <?php else: ?>
             <a href="<?= APP_URL ?>feedback" class="nav-item<?= strpos($pagina_atual,'feedback')===0?' active':'' ?>" data-label="Central de Feedback">
                 <i class="fa-regular fa-comments"></i>
@@ -345,7 +418,12 @@ if (!function_exists('isActive')) {
 
         <?php if (podeAcessar('sgq')): ?>
             <!-- Auditoria ISO 9001 desacoplada do núcleo naval -->
-            <div class="nav-group-label">GESTÃO DA QUALIDADE</div>
+        <div class="nav-section<?= $secSgqAtivo ? ' open' : '' ?>" data-section="qualidade">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secSgqAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-qualidade">
+                <span class="nav-section-title">GESTÃO DA QUALIDADE</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-qualidade">
             <div class="nav-group">
                 <?php $sgqAtivo = strpos($pagina_atual, 'sgq') === 0; ?>
                 <a href="#" class="nav-item<?= $sgqAtivo ? ' active' : '' ?>" data-label="Auditoria ISO 9001" onclick="this.parentElement.querySelector('.nav-submenu').classList.toggle('open');this.querySelector('.nav-chevron')?.classList.toggle('rotated');return false;">
@@ -363,11 +441,18 @@ if (!function_exists('isActive')) {
                     <a href="<?= APP_URL ?>sgq/auditoria" class="nav-item nav-subitem<?= isActive('sgq/auditoria', $pagina_atual) ?>">Trilha de Auditoria Cadastral</a>
                 </div>
             </div>
+            </div>
+        </div>
         <?php endif; ?>
 
         <!-- 9. ADMINISTRAÇÃO / CONFIGURAÇÕES -->
         <?php if (podeAcessar('configuracoes') || podeAcessar('usuarios') || podeAcessar('configuracoes_normam202') || temPerfil('ADMIN') || temPerfil('SECRETARIA') || podeAcessar('auditoria')): ?>
-            <div class="nav-group-label">CONFIGURAÇÕES</div>
+        <div class="nav-section<?= $secConfigAtivo ? ' open' : '' ?>" data-section="configuracoes">
+            <button type="button" class="nav-section-header" aria-expanded="<?= $secConfigAtivo ? 'true' : 'false' ?>" aria-controls="nav-section-configuracoes">
+                <span class="nav-section-title">CONFIGURAÇÕES</span>
+                <i class="fa-solid fa-chevron-down nav-section-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="nav-section-body" id="nav-section-configuracoes">
             <?php if (podeAcessar('configuracoes') || podeAcessar('usuarios')): ?>
                 <a href="<?= APP_URL ?>configuracoes" class="nav-item<?= (strpos($pagina_atual,'configuracoes')===0 && strpos($pagina_atual,'configuracoes/normam202')!==0 && strpos($pagina_atual,'configuracoes/financeiro')!==0) ? ' active' : '' ?>" data-label="Configurações">
                     <i class="fa-solid fa-sliders"></i>
@@ -386,11 +471,13 @@ if (!function_exists('isActive')) {
                     <span class="nav-text">NORMAM-202</span>
                 </a>
             <?php endif; ?>
+            </div>
+        </div>
         <?php endif; ?>
     </nav>
     <div class="sidebar-footer"><a href="<?= APP_URL ?>login?action=logout" class="sidebar-logout" title="Sair do Sistema" data-label="Sair"><i class="fa-solid fa-right-from-bracket"></i><span class="nav-text">Sair</span></a></div>
 </aside>
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebarMobile()"></div>
 
 <script>
 (function() {
@@ -398,6 +485,48 @@ if (!function_exists('isActive')) {
         var nav = document.getElementById('sidebarNav') || document.querySelector('.sidebar-nav');
         var aside = document.getElementById('sidebar');
         if (!nav) return;
+
+        // 0. Seções recolhíveis do menu (acordeão, plano menu recolhível 2026-12-10).
+        // O servidor abre só a seção da página atual (classe .open).
+        // Precedência ao carregar: (1) seção ativa do servidor vence;
+        // (2) sem seção ativa (ex.: Dashboard), abre a última seção aberta
+        // manualmente, salva só neste navegador (localStorage, chave
+        // erp_sidebar_section). Ao navegar, a seção ativa vence de novo.
+        // O <button> do cabeçalho já é acessível por teclado (Enter/Espaço
+        // disparam click); aria-expanded é atualizado a cada alternância.
+        var LS_SECTION_KEY = 'erp_sidebar_section';
+        var sections = Array.from(nav.querySelectorAll('.nav-section'));
+        var setSectionOpen = function(section, open) {
+            section.classList.toggle('open', open);
+            var btn = section.querySelector('.nav-section-header');
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        var serverOpenSection = sections.find(function(s) { return s.classList.contains('open'); }) || null;
+        if (!serverOpenSection) {
+            try {
+                var savedSection = localStorage.getItem(LS_SECTION_KEY);
+                if (savedSection) {
+                    var savedEl = sections.find(function(s) { return s.dataset.section === savedSection; });
+                    if (savedEl) setSectionOpen(savedEl, true);
+                }
+            } catch (err) {}
+        }
+        // Submenus abertos no carregamento (estado do servidor), para
+        // restaurar ao limpar a busca.
+        var initialOpenSubmenus = new Set(Array.from(nav.querySelectorAll('.nav-submenu.open')));
+        sections.forEach(function(sec) {
+            var btn = sec.querySelector('.nav-section-header');
+            if (!btn) return;
+            btn.addEventListener('click', function() {
+                var willOpen = !sec.classList.contains('open');
+                sections.forEach(function(s) { setSectionOpen(s, false); });
+                setSectionOpen(sec, willOpen);
+                try {
+                    if (willOpen) localStorage.setItem(LS_SECTION_KEY, sec.dataset.section);
+                    else localStorage.removeItem(LS_SECTION_KEY);
+                } catch (err) {}
+            });
+        });
 
         // 1. Restaurar posição de rolagem salva
         var savedNavScroll = sessionStorage.getItem('erp_sidebar_nav_scroll');
@@ -459,12 +588,28 @@ if (!function_exists('isActive')) {
                 var subItems = Array.from(document.querySelectorAll('#sidebarNav .nav-subitem'));
                 var navGroups = Array.from(document.querySelectorAll('#sidebarNav .nav-group'));
                 var navDirectItems = Array.from(document.querySelectorAll('#sidebarNav > .nav-item'));
-                var allLabels = Array.from(document.querySelectorAll('#sidebarNav .nav-group-label'));
 
                 if (!term) {
-                    // Restaurar exibição padrão
-                    document.querySelectorAll('#sidebarNav .nav-item, #sidebarNav .nav-subitem, #sidebarNav .nav-group, #sidebarNav .nav-group-label').forEach(function(el) {
+                    // Restaurar exibição e estado padrão (seção ativa do
+                    // servidor, ou a seção salva): limpa os estilos inline
+                    // da busca e reabre só a seção padrão e os submenus que
+                    // estavam abertos no carregamento.
+                    document.querySelectorAll('#sidebarNav .nav-item, #sidebarNav .nav-subitem, #sidebarNav .nav-group, #sidebarNav .nav-section').forEach(function(el) {
                         el.style.display = '';
+                    });
+                    // Estado padrão atual: a seção ativa do servidor vence;
+                    // sem ela (ex.: Dashboard), a seção salva neste momento.
+                    var savedNow = null;
+                    try { savedNow = localStorage.getItem(LS_SECTION_KEY); } catch (err) {}
+                    sections.forEach(function(s) {
+                        var shouldOpen = serverOpenSection ? s === serverOpenSection : (savedNow !== null && s.dataset.section === savedNow);
+                        setSectionOpen(s, shouldOpen);
+                    });
+                    document.querySelectorAll('#sidebarNav .nav-submenu').forEach(function(sm) {
+                        var wasOpen = initialOpenSubmenus.has(sm);
+                        sm.classList.toggle('open', wasOpen);
+                        var chev = sm.parentElement.querySelector('.nav-chevron');
+                        if (chev) chev.classList.toggle('rotated', wasOpen);
                     });
                     return;
                 }
@@ -500,27 +645,38 @@ if (!function_exists('isActive')) {
                     item.style.display = label.indexOf(term) !== -1 ? 'flex' : 'none';
                 });
 
-                // D. Ocultar cabeçalhos de grupos que não possuem nenhum item correspondente
-                var navElements = Array.from(nav.children);
-                var activeLabel = null;
-                var groupHasMatches = false;
-
-                navElements.forEach(function(el) {
-                    if (el.classList.contains('nav-group-label')) {
-                        if (activeLabel) {
-                            activeLabel.style.display = groupHasMatches ? '' : 'none';
-                        }
-                        activeLabel = el;
-                        groupHasMatches = false;
-                    } else if (el.classList.contains('nav-item') || el.classList.contains('nav-group')) {
-                        if (el.style.display !== 'none') {
-                            groupHasMatches = true;
-                        }
+                // D. Filtrar itens dentro de cada seção: mostrar a seção e
+                // abri-la só quando houver resultado nela. Se o título da
+                // seção corresponder à busca, mostrar a seção inteira.
+                sections.forEach(function(sec) {
+                    var header = sec.querySelector('.nav-section-header');
+                    var headerText = (header ? header.textContent : '').toLowerCase();
+                    if (headerText.indexOf(term) !== -1) {
+                        sec.querySelectorAll('.nav-group').forEach(function(g) { g.style.display = ''; });
+                        sec.querySelectorAll('.nav-submenu').forEach(function(sm) { sm.classList.add('open'); });
+                        sec.querySelectorAll('.nav-item, .nav-subitem').forEach(function(item) { item.style.display = ''; });
+                        sec.style.display = '';
+                        setSectionOpen(sec, true);
+                        return;
                     }
+                    var hasMatch = false;
+                    Array.from(sec.querySelectorAll('.nav-item, .nav-subitem')).forEach(function(item) {
+                        if (item.classList.contains('nav-subitem')) {
+                            // Subitem já filtrado em (A); respeitar o resultado.
+                            if (item.style.display !== 'none') hasMatch = true;
+                        } else if (item.closest('.nav-group')) {
+                            // Cabeçalho de grupo interno: visibilidade decidida em (B).
+                            if (item.closest('.nav-group').style.display !== 'none') hasMatch = true;
+                        } else {
+                            var label = (item.getAttribute('data-label') || item.textContent || '').toLowerCase();
+                            var matches = label.indexOf(term) !== -1;
+                            item.style.display = matches ? 'flex' : 'none';
+                            if (matches) hasMatch = true;
+                        }
+                    });
+                    sec.style.display = hasMatch ? '' : 'none';
+                    setSectionOpen(sec, hasMatch);
                 });
-                if (activeLabel) {
-                    activeLabel.style.display = groupHasMatches ? '' : 'none';
-                }
             }
 
             searchInput.addEventListener('input', filtrarMenu);
