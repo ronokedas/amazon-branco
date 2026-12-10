@@ -66,8 +66,8 @@ try {
         redirecionar(APP_URL . 'agendamentos');
     }
 
-    // Consulta do analista é somente leitura e limitada às embarcações atribuídas a ele.
-    if ($cargo === 'ANALISTA') {
+    // Consulta do analista é somente leitura e limitada às embarcações atribuídas a ele (salvo se também for o vistoriador atribuído).
+    if ($cargo === 'ANALISTA' && ($ag['vistoriador_id'] ?? '') !== $usuario_id) {
         $stmtAnalise = $pdo->prepare('SELECT 1 FROM analises_planos WHERE embarcacao_id=:embarcacao AND analista_id=:usuario LIMIT 1');
         $stmtAnalise->execute([':embarcacao' => $ag['embarcacao_id'], ':usuario' => $usuario_id]);
         if (!$stmtAnalise->fetchColumn()) {
@@ -236,6 +236,13 @@ $regra_edicao_relatorio = $editando
     : ['permitido' => $cargo === 'VISTORIADOR' && ($ag['vistoriador_id'] ?? '') === $usuario_id, 'mensagem' => ''];
 $pode_editar_relatorio = (bool)$regra_edicao_relatorio['permitido'];
 $admin_review_mode = $editando && !$pode_editar_relatorio;
+// Geracao delegada: usuario autorizado (permissao 'relatorio_gerar') gerando
+// o relatorio de um agendamento atribuido a outro vistoriador. So vale na
+// criacao; a autoria tecnica permanece com o vistoriador atribuido.
+$geracaoRelatorioForm = !$editando
+    ? podeGerarRelatorio($pdo, (string)$usuario_id, $agendamento_id)
+    : ['permitido' => false, 'modo' => null, 'mensagem' => '', 'vistoriador_id' => null];
+$geracao_delegada_form = ($geracaoRelatorioForm['modo'] ?? null) === 'DELEGADO';
 $exigencias_relatorio = [];
 $exigencias_as_relatorio = [];
 $exigencias_comuns_relatorio = [];
@@ -543,6 +550,14 @@ require_once __DIR__ . '/../../includes/sidebar.php';
         <?php require __DIR__ . "/components/admin_review.php"; ?>
     <?php else: ?>
         <!-- ===== FORMULARIO RELATORIO TECNICO ===== -->
+        <?php if ($geracao_delegada_form): ?>
+            <div class="alert alert-warning" role="alert" style="margin: 0 20px 16px;">
+                <strong>Geração delegada.</strong>
+                Você está gerando e numerando este relatório como usuário autorizado.
+                A autoria técnica permanece com o vistoriador atribuído (<?php echo h($ag['vistoriador_nome'] ?? ''); ?>).
+                A revisão/aprovação administrativa e a assinatura do vistoriador continuam obrigatórias e separadas.
+            </div>
+        <?php endif; ?>
         <form action="<?php echo APP_URL; ?>vistorias/actions?action=salvar_relatorio" method="POST" enctype="multipart/form-data" class="form-padrao" id="formRelatorio">
             <input type="hidden" name="csrf_token" value="<?php echo gerarCSRF(); ?>">
             <input type="hidden" name="agendamento_id" value="<?php echo h($agendamento_id); ?>">

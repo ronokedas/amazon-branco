@@ -23,6 +23,7 @@ $categoriasPermissoes = [
             'agendamentos' => ['Agendamentos & OS', 'Agenda e emissão de ordens de serviço'],
             'analise_planos' => ['Análise de Planos', 'Projetos navais, estabilidade e arqueação'],
             'relatorios_aprovacao' => ['Relatórios em Aprovação', 'Pareceres técnicos de vistorias pendentes'],
+            'relatorio_gerar' => ['Gerar Relatório (numeração)', 'Criar e numerar o relatório técnico de vistoria; a autoria técnica permanece com o vistoriador atribuído'],
             'protocolos_documentais' => ['Protocolos Documentais', 'Dossiês, custódia e trâmite na Capitania'],
             'certificados' => ['Certificados (Módulo Geral)', 'Consulta geral e emissão de certificados navais'],
             'vencimentos_certificados' => ['Vencimentos Navais', 'Monitoramento e alerta de certificados a vencer'],

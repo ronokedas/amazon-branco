@@ -631,10 +631,19 @@ switch ($action) {
         }
 
         $vistoria_id          = $_POST['vistoria_id'] ?? '';
-        if (getCargo() !== 'VISTORIADOR') {
-            setMensagem('error', 'Somente o vistoriador atribuido pode alterar o conteudo e as exigencias do relatorio.');
+        // Geracao/numeracao do relatorio: autor (vistoriador atribuido) ou
+        // usuario autorizado com permissao explicita 'relatorio_gerar'
+        // (geracao delegada, somente na criacao; a autoria tecnica continua
+        // com o vistoriador atribuido e a aprovacao/assinatura separadas).
+        $geracaoRelatorio = podeGerarRelatorio($pdo, (string)($_SESSION['usuario_id'] ?? ''), $agendamento_id);
+        $modoGeracaoDelegada = $geracaoRelatorio['permitido']
+            && $geracaoRelatorio['modo'] === 'DELEGADO'
+            && $vistoria_id === '';
+        if (!$geracaoRelatorio['permitido'] || (!$modoGeracaoDelegada && $geracaoRelatorio['modo'] !== 'AUTOR')) {
+            setMensagem('error', $geracaoRelatorio['mensagem'] ?: 'Somente o vistoriador atribuido pode alterar o conteudo e as exigencias do relatorio.');
             redirecionar(APP_URL . 'vistorias/relatorio?agendamento_id=' . urlencode($agendamento_id));
         }
+        $vistoriadorAutorId = (string)($geracaoRelatorio['vistoriador_id'] ?? '');
         bloquearMutacaoRelatorioAuditavel($pdo, $vistoria_id, APP_URL . 'vistorias/relatorio?agendamento_id=' . urlencode($agendamento_id));
         $armador_id           = trim($_POST['armador_id'] ?? '');
         $operador_nome        = trim($_POST['operador_nome'] ?? '');
@@ -677,8 +686,10 @@ switch ($action) {
             redirecionar(APP_URL . 'vistorias/relatorio?agendamento_id=' . urlencode($agendamento_id));
         }
         
-        if (getCargo() === 'VISTORIADOR' && in_array($status_vistoria, ['REPROVADA', 'CANCELADA'])) {
-            setMensagem('error', 'Vistoriadores só podem salvar relatórios como Pendente ou Aguardando Aprovação.');
+        if (($modoGeracaoDelegada || getCargo() === 'VISTORIADOR') && in_array($status_vistoria, ['REPROVADA', 'CANCELADA'])) {
+            setMensagem('error', $modoGeracaoDelegada
+                ? 'A geracao delegada somente salva o relatorio como Pendente ou Aguardando Aprovacao. A decisao final cabe ao administrador na tela de aprovacao.'
+                : 'Vistoriadores só podem salvar relatórios como Pendente ou Aguardando Aprovação.');
             redirecionar(APP_URL . 'vistorias/relatorio?agendamento_id=' . urlencode($agendamento_id));
         }
 
@@ -854,7 +865,7 @@ switch ($action) {
                 throw new Exception('Agendamento nao encontrado.');
             }
 
-            if (($ag['vistoriador_id'] ?? '') !== ($_SESSION['usuario_id'] ?? '')) throw new Exception('Acesso negado. Este agendamento nao esta atribuido a voce.');
+            if (!$modoGeracaoDelegada && ($ag['vistoriador_id'] ?? '') !== ($_SESSION['usuario_id'] ?? '')) throw new Exception('Acesso negado. Este agendamento nao esta atribuido a voce.');
             if ($vistoria_id !== '') {
                 $stmtEdicao = $pdo->prepare('SELECT v.*, a.vistoriador_id FROM vistorias v LEFT JOIN agendamentos a ON a.id=v.agendamento_id WHERE v.id=:id FOR UPDATE');
                 $stmtEdicao->execute([':id' => $vistoria_id]);
@@ -875,7 +886,7 @@ switch ($action) {
                     ->format('Y-m-d');
             }
 
-            if (getCargo() === 'VISTORIADOR' && ($ag['vistoriador_id'] ?? '') !== ($_SESSION['usuario_id'] ?? '')) {
+            if (!$modoGeracaoDelegada && temPerfilExplicito('VISTORIADOR') && ($ag['vistoriador_id'] ?? '') !== ($_SESSION['usuario_id'] ?? '')) {
                 throw new Exception('Acesso negado. Este agendamento não está atribuído a você.');
             }
 
@@ -935,7 +946,7 @@ switch ($action) {
                     ':prazo_exigencias_dias' => $prazo_exigencias_dias ?: null,
                     ':obs_tecnicas'   => $observacoes_tecnicas ?: null,
                     ':status'         => $status_vistoria,
-                    ':criado_por'     => $_SESSION['usuario_id'],
+                    ':criado_por'     => $modoGeracaoDelegada ? $vistoriadorAutorId : $_SESSION['usuario_id'],
                     ':rel_ant'        => $relatorio_anterior_id,
                     ':finalidade'     => $finalidade_relatorio,
                     ':txt_gerado'     => $txt_gerado ?: null,
@@ -1208,6 +1219,9 @@ switch ($action) {
             $pdo->commit();
 
             log_atividade('relatorio_salvo', "Relatorio tecnico {$numero_relatorio} salvo para agendamento ID: {$agendamento_id}. Status: {$status_vistoria}.");
+            if ($modoGeracaoDelegada) {
+                log_atividade('relatorio_gerado_delegado', 'Relatorio tecnico ' . $numero_relatorio . ' gerado por usuario autorizado (' . (string)($_SESSION['usuario_id'] ?? '') . ') para o vistoriador atribuido ' . $vistoriadorAutorId . '. Autoria tecnica: vistoriador atribuido; revisao/aprovacao e assinatura seguem separadas.');
+            }
             $msg = 'Relatorio tecnico salvo com sucesso!';
             if (in_array($status_vistoria, ['APROVADA', 'APROVADA_COM_EXIGENCIAS', 'REPROVADA'])) {
                 $msg .= ' Ordem de Servico avancada para EXECUTADA. Certificados liberados.';

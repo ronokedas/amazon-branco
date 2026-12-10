@@ -18,7 +18,8 @@ function getCargo() {
 // Perfis múltiplos convivem com o campo legado `cargo` durante a migração.
 function getPerfisUsuario(?string $usuarioId = null): array {
     global $pdo;
-    $usuarioId = $usuarioId ?: ($_SESSION['usuario_id'] ?? null);
+    $sessionUserId = $_SESSION['usuario_id'] ?? null;
+    $usuarioId = $usuarioId ?: $sessionUserId;
     if (!$usuarioId) return [];
 
     $perfis = [];
@@ -30,7 +31,17 @@ function getPerfisUsuario(?string $usuarioId = null): array {
         // Compatibilidade antes da migration 057.
     }
 
-    $cargo = getCargo();
+    if ($sessionUserId && $usuarioId === $sessionUserId) {
+        $cargo = getCargo();
+    } else {
+        $cargo = null;
+        try {
+            $stmtCargo = $pdo->prepare("SELECT cargo FROM usuarios WHERE id = :id LIMIT 1");
+            $stmtCargo->execute([':id' => $usuarioId]);
+            $cargo = $stmtCargo->fetchColumn() ?: null;
+        } catch (Throwable $e) {}
+    }
+
     if ($cargo && !in_array($cargo, $perfis, true)) $perfis[] = $cargo;
     return array_values(array_unique($perfis));
 }
@@ -41,6 +52,78 @@ function temPerfil(string $perfil, ?string $usuarioId = null): bool {
     return in_array('ADMIN', $perfis, true) || in_array('SECRETARIA', $perfis, true) || in_array($perfil, $perfis, true);
 }
 
+/** Verifica se o usuário possui o perfil explicitamente atribuído (sem bypass implícito de ADMIN/SECRETARIA). */
+function temPerfilExplicito(string $perfil, ?string $usuarioId = null): bool {
+    return in_array($perfil, getPerfisUsuario($usuarioId), true);
+}
+
+/** Permissão granular de um usuário específico, sem depender da sessão.
+ *  Consulta a linha em usuario_permissoes; sem linha, usa o padrão do cargo
+ *  (mesmo fallback de podeAcessar()). ADMIN/SECRETARIA têm todas. */
+function temPermissaoUsuario(PDO $pdo, string $usuarioId, string $permissao): bool {
+    if ($usuarioId === '' || $permissao === '') return false;
+    try {
+        $stmt = $pdo->prepare('SELECT permitido FROM usuario_permissoes WHERE usuario_id = :usuario_id AND permissao = :permissao LIMIT 1');
+        $stmt->execute([':usuario_id' => $usuarioId, ':permissao' => $permissao]);
+        $valor = $stmt->fetchColumn();
+        if ($valor !== false) return (int)$valor === 1;
+    } catch (Throwable $e) {
+        // Compatibilidade enquanto a tabela de permissões ainda não existe.
+    }
+    try {
+        $stmtCargo = $pdo->prepare('SELECT cargo FROM usuarios WHERE id = :id LIMIT 1');
+        $stmtCargo->execute([':id' => $usuarioId]);
+        $cargo = (string)($stmtCargo->fetchColumn() ?: '');
+    } catch (Throwable $e) {
+        $cargo = '';
+    }
+    return in_array($permissao, permissoesPadraoCargo($cargo), true);
+}
+
+/**
+ * Decide quem pode gerar/numerar o relatório técnico de uma vistoria.
+ *
+ * AUTOR: o vistoriador atribuído ao agendamento, com perfil VISTORIADOR
+ * explícito e permissão 'relatorio_gerar' (comportamento atual preservado).
+ * DELEGADO: outro usuário com permissão explícita 'relatorio_gerar', apenas
+ * para criar o relatório (primeira geração/numeração) de um agendamento que
+ * já tenha vistoriador atribuído. A autoria técnica permanece com o
+ * vistoriador atribuído; revisar/aprovar/assinar continuam separados.
+ * Relatórios de cumprimento (retorno A/S) não aceitam geração delegada.
+ *
+ * Retorna ['permitido'=>bool, 'modo'=>'AUTOR'|'DELEGADO'|null,
+ *          'mensagem'=>string, 'vistoriador_id'=>?string].
+ */
+function podeGerarRelatorio(PDO $pdo, string $usuarioId, string $agendamentoId): array {
+    $negado = ['permitido' => false, 'modo' => null, 'mensagem' => 'Somente o vistoriador atribuido pode gerar este relatorio.', 'vistoriador_id' => null];
+    if ($usuarioId === '' || $agendamentoId === '') return $negado;
+    try {
+        $stmt = $pdo->prepare('SELECT vistoriador_id, relatorio_origem_id FROM agendamentos WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $agendamentoId]);
+        $ag = $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        return $negado;
+    }
+    if (!$ag) return $negado;
+    $vistoriadorId = (string)($ag['vistoriador_id'] ?? '');
+    if ($vistoriadorId === '') {
+        $negado['mensagem'] = 'O agendamento nao possui vistoriador atribuido.';
+        return $negado;
+    }
+    if (!temPermissaoUsuario($pdo, $usuarioId, 'relatorio_gerar')) {
+        $negado['mensagem'] = 'Voce nao tem permissao para gerar relatorios. Solicite ao administrador a permissao de geracao de relatorio.';
+        return $negado;
+    }
+    if ($vistoriadorId === $usuarioId && temPerfilExplicito('VISTORIADOR', $usuarioId)) {
+        return ['permitido' => true, 'modo' => 'AUTOR', 'mensagem' => '', 'vistoriador_id' => $vistoriadorId];
+    }
+    if (!empty($ag['relatorio_origem_id'])) {
+        $negado['mensagem'] = 'Relatorios de cumprimento (retorno A/S) somente podem ser gerados pelo vistoriador atribuido.';
+        return $negado;
+    }
+    return ['permitido' => true, 'modo' => 'DELEGADO', 'mensagem' => '', 'vistoriador_id' => $vistoriadorId];
+}
+
 /** Lista canônica de todas as permissões granulares do sistema */
 function todasPermissoesSistema(): array {
     return [
@@ -49,10 +132,12 @@ function todasPermissoesSistema(): array {
         'agendamentos',
         'analise_planos',
         'relatorios_aprovacao',
+        'relatorio_gerar',
         'protocolos_documentais',
         'certificados',
         'vencimentos_certificados',
         'documentos_vencidos',
+        'documentos',
         'documentacao',
         'doc_csn',
         'doc_cnbl',
@@ -83,6 +168,7 @@ function todasPermissoesSistema(): array {
         'configuracoes_backup',
         'configuracoes_exportacoes',
         'responsaveis_assinatura',
+        'rh_licencas',
     ];
 }
 
@@ -108,9 +194,9 @@ function exigirAcessoOuSub(string $moduloPai, string $subModulo, string $destino
 /** Módulos iniciais mínimos e essenciais para cada cargo naval. O administrador pode personalizar depois. */
 function permissoesPadraoCargo(string $cargo): array {
     return match ($cargo) {
-        'VISTORIADOR' => ['dashboard', 'vistorias', 'agendamentos', 'clientes', 'embarcacoes', 'documentacao', 'doc_csn', 'doc_cnbl', 'doc_cnarq', 'doc_nar', 'doc_lp', 'doc_lc', 'doc_cht', 'configuracoes_normam202', 'vencimentos_certificados', 'documentos_vencidos'],
-        'ANALISTA' => ['dashboard', 'analise_planos', 'embarcacoes', 'doc_nar', 'doc_lp', 'doc_lc', 'configuracoes_normam202', 'documentos_vencidos'],
-        'VENDEDOR' => ['dashboard', 'comercial', 'servicos', 'clientes', 'embarcacoes', 'armadores', 'proprietarios', 'despachantes', 'agendamentos', 'emails', 'vencimentos_certificados', 'documentos_vencidos'],
+        'VISTORIADOR' => ['dashboard', 'vistorias', 'agendamentos', 'clientes', 'embarcacoes', 'documentos', 'documentacao', 'doc_csn', 'doc_cnbl', 'doc_cnarq', 'doc_nar', 'doc_lp', 'doc_lc', 'doc_cht', 'configuracoes_normam202', 'vencimentos_certificados', 'documentos_vencidos', 'rh_licencas', 'relatorio_gerar'],
+        'ANALISTA' => ['dashboard', 'analise_planos', 'embarcacoes', 'documentos', 'doc_nar', 'doc_lp', 'doc_lc', 'configuracoes_normam202', 'documentos_vencidos', 'rh_licencas'],
+        'VENDEDOR' => ['dashboard', 'comercial', 'servicos', 'clientes', 'embarcacoes', 'documentos', 'armadores', 'proprietarios', 'despachantes', 'agendamentos', 'emails', 'vencimentos_certificados', 'documentos_vencidos'],
         'ADMIN', 'SECRETARIA' => todasPermissoesSistema(),
         default => ['dashboard'],
     };
@@ -234,6 +320,62 @@ function exigirAcesso(string $modulo, string $destino = 'dashboard'): void {
 
     setMensagem('error', 'Acesso negado. Voce nao tem permissao para acessar este modulo.');
     redirecionar(APP_URL . $destino);
+}
+
+/**
+ * Matriz de permissoes por modulo/acao (Frente 2 - Prompt 11).
+ * Acoes: 'ver' (consultar) e 'gerenciar' (criar/editar/excluir/configurar).
+ * - 'ver' segue a permissao do modulo (podeAcessar).
+ * - 'gerenciar' exige ADMIN/SECRETARIA ou linha explicita '<modulo>_gerenciar' = 1
+ *   em usuario_permissoes (editavel em Usuarios > Matriz de Permissoes).
+ *   Sem linha explicita: rh_licencas mantem o comportamento atual (quem gerencia
+ *   usuarios gerencia licencas); demais modulos seguem a permissao do modulo.
+ * Licenca vencida NUNCA bloqueia por aqui: so alerta (politica ALERTAR).
+ */
+function podeExecutar(string $modulo, string $acao): bool {
+    if (!estaLogado()) return false;
+    if (in_array(getCargo(), ['ADMIN', 'SECRETARIA'], true)) return true;
+    if ($acao === 'ver') return podeAcessar($modulo);
+    if ($acao !== 'gerenciar') return false;
+    global $pdo;
+    $usuarioId = $_SESSION['usuario_id'] ?? '';
+    if ($usuarioId && $pdo) {
+        try {
+            $stmt = $pdo->prepare('SELECT permitido FROM usuario_permissoes WHERE usuario_id = :usuario_id AND permissao = :permissao LIMIT 1');
+            $stmt->execute([':usuario_id' => $usuarioId, ':permissao' => $modulo . '_gerenciar']);
+            $valor = $stmt->fetchColumn();
+            if ($valor !== false) return (int)$valor === 1;
+        } catch (Throwable $e) {}
+    }
+    if ($modulo === 'rh_licencas') return podeAcessar('usuarios');
+    return podeAcessar($modulo);
+}
+
+/** Exige uma acao da matriz de permissoes. Redireciona se negada. */
+function exigirAcao(string $modulo, string $acao, string $destino = 'dashboard'): void {
+    requireLogin();
+    if (podeExecutar($modulo, $acao)) return;
+    setMensagem('error', 'Acesso negado. Voce nao tem permissao para esta acao.');
+    redirecionar(APP_URL . $destino);
+}
+
+/**
+ * Concede os modulos padrao dos papeis adicionais de um usuario, sem apagar
+ * customizacoes existentes. Usar ON DUPLICATE KEY UPDATE porque as linhas ja
+ * existem (permitido=0) apos aplicarPermissoesPadraoUsuario do cargo principal;
+ * INSERT IGNORE nao as alteraria e o papel adicional ficaria sem efeito.
+ */
+function aplicarPermissoesPapeisAdicionais(PDO $pdo, string $usuarioId, array $perfisAdicionais, string $cargoPrincipal): void {
+    $cargosPermitidos = ['ADMIN', 'VENDEDOR', 'VISTORIADOR', 'ANALISTA', 'SECRETARIA'];
+    $stmt = $pdo->prepare('INSERT INTO usuario_permissoes (usuario_id, permissao, permitido) VALUES (:usuario_id, :permissao, 1) ON DUPLICATE KEY UPDATE permitido = 1');
+    foreach ($perfisAdicionais as $perfilExtra) {
+        $perfilExtra = trim((string)$perfilExtra);
+        if ($perfilExtra === '' || $perfilExtra === $cargoPrincipal) continue;
+        if (!in_array($perfilExtra, $cargosPermitidos, true)) continue;
+        foreach (permissoesPadraoCargo($perfilExtra) as $modExtra) {
+            $stmt->execute([':usuario_id' => $usuarioId, ':permissao' => $modExtra]);
+        }
+    }
 }
 
 // Legado mantido abaixo por compatibilidade de leitura em instalações antigas.
